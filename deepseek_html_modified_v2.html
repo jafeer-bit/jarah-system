@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>نظام إدارة مخزن مجمع الجارح السكني - لوحة تحكم منظمة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { font-family: 'Cairo', 'Tahoma', sans-serif; }
+        body { background: #f0f2f5; margin: 0; padding: 0; }
+        .navbar { background: linear-gradient(135deg, #f96332 0%, #ff7b3a 100%); padding: 0.8rem 2rem; box-shadow: 0 2px 15px rgba(0,0,0,0.08); }
+        .navbar-brand { color: white !important; font-weight: 600; font-size: 1.5rem; }
+        .navbar-brand i { margin-left: 10px; }
+        .card { border: none; border-radius: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); transition: all 0.3s ease; margin-bottom: 25px; background: white; overflow: hidden; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+        .card-header { background: linear-gradient(135deg, #f96332 0%, #ff7b3a 100%); color: white; border-radius: 20px 20px 0 0 !important; padding: 1rem 1.5rem; font-weight: 600; border: none; }
+        .card-header h5 { color: white; margin: 0; font-size: 1.1rem; }
+        .btn { border-radius: 30px; padding: 8px 20px; font-weight: 600; transition: all 0.3s ease; cursor: pointer; }
+        .btn-primary { background: linear-gradient(135deg, #f96332 0%, #ff7b3a 100%); border: none; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(249,99,50,0.4); }
+        .btn-outline-light:hover { background: rgba(255,255,255,0.2); }
+        .form-control, .form-select { border-radius: 30px; padding: 10px 18px; border: 1px solid #e0e0e0; transition: all 0.3s; }
+        .form-control:focus, .form-select:focus { border-color: #f96332; box-shadow: 0 0 0 3px rgba(249,99,50,0.1); }
+        .table-responsive { border-radius: 16px; overflow-x: auto; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .data-table thead th { background: linear-gradient(135deg, #f96332 0%, #ff7b3a 100%); color: white; font-weight: 600; padding: 14px 12px; text-align: center; white-space: nowrap; }
+        .data-table tbody td { padding: 12px 10px; text-align: center; vertical-align: middle; border-bottom: 1px solid #eee; }
+        .data-table tbody tr:hover { background: rgba(249,99,50,0.05); }
+        .data-table tbody tr:nth-child(even) { background-color: #fafafa; }
+        .serial-number { font-weight: bold; color: #f96332; }
+        .sidebar { background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%); min-height: 100vh; padding: 20px 0; position: fixed; right: 0; top: 0; width: 270px; z-index: 100; transition: all 0.3s; box-shadow: -2px 0 20px rgba(0,0,0,0.1); }
+        .sidebar .nav-link { color: rgba(255,255,255,0.8); padding: 12px 25px; margin: 5px 0; border-radius: 0 30px 30px 0; transition: all 0.3s; font-weight: 500; cursor: pointer; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { background: rgba(249,99,50,0.3); color: white; }
+        .sidebar .nav-link i { margin-left: 10px; width: 20px; text-align: center; font-size: 0.88rem; }
+        .main-content { margin-right: 270px; padding: 25px; }
+        
+        /* بطاقات إحصائية محسنة */
+        .stat-card { background: white; border-radius: 20px; padding: 20px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: all 0.3s; height: 100%; border: 1px solid rgba(249,99,50,0.1); }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+        .stat-card .icon { font-size: 2.5rem; margin-bottom: 15px; display: inline-block; width: 65px; height: 65px; line-height: 65px; border-radius: 50%; background: rgba(249,99,50,0.1); }
+        .stat-card .number { font-size: 2rem; font-weight: 800; color: #f96332; margin: 10px 0; }
+        .stat-card .title { font-size: 0.9rem; color: #6c757d; font-weight: 500; letter-spacing: 0.5px; }
+        
+        .content-section { display: none; animation: fadeIn 0.5s ease; }
+        .content-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .theme-selector { background: white; padding: 8px 18px; border-radius: 40px; display: inline-flex; align-items: center; gap: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .theme-selector select { width: auto; padding: 5px 15px; border-radius: 30px; border: 1px solid #ddd; }
+        .modal-content { border-radius: 20px; }
+        
+        /* تبويبات المواد */
+        .material-tabs, .units-tabs, .suppliers-tabs, .contractors-tabs, .warehouses-tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #e0e0e0; flex-wrap: wrap; }
+        .material-tab, .units-tab, .suppliers-tab, .contractors-tab, .warehouses-tab { padding: 10px 25px; cursor: pointer; border-radius: 30px 30px 0 0; transition: all 0.3s; font-weight: 500; background: #f0f0f0; color: #333; }
+        .material-tab.active, .units-tab.active, .suppliers-tab.active, .contractors-tab.active, .warehouses-tab.active { background: linear-gradient(135deg, #f96332 0%, #ff7b3a 100%); color: white; }
+        .material-tab-content, .units-tab-content, .suppliers-tab-content, .contractors-tab-content, .warehouses-tab-content { display: none; }
+        .material-tab-content.active, .units-tab-content.active, .suppliers-tab-content.active, .contractors-tab-content.active, .warehouses-tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+        
+        /* جداول محسنة */
+        .latest-purchases-table, .data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .latest-purchases-table thead th, .data-table thead th { background: linear-gradient(135deg, #f96332 0%, #ff7b3a 100%); color: white; font-weight: 600; padding: 14px 12px; text-align: center; }
+        .latest-purchases-table tbody td, .data-table tbody td { padding: 12px 10px; text-align: center; vertical-align: middle; border-bottom: 1px solid #e9ecef; }
+        .latest-purchases-table tbody tr:nth-child(even), .data-table tbody tr:nth-child(even) { background-color: #f8f9fa; }
+        .chart-container { padding: 15px; background: #f8f9fa; border-radius: 16px; margin-top: 10px; }
+        
+        .filter-row { display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 20px; }
+        .filter-group { flex: 1; min-width: 150px; }
+        .inventory-note { font-size: 12px; margin-top: 10px; opacity: 0.8; color: #f96332; font-weight: bold; }
+        .unit-info-box { background: #fef5e7; padding: 15px 20px; border-radius: 16px; margin-bottom: 20px; border-right: 4px solid #f96332; }
+        .action-icons { display: inline-flex; gap: 8px; justify-content: center; }
+        .action-icons i { cursor: pointer; font-size: 16px; transition: transform 0.2s; }
+        .action-icons i:hover { transform: scale(1.1); }
+        .fa-edit { color: #f39c12; }
+        .fa-trash-alt { color: #ff3636; }
+        
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(100%); position: fixed; z-index: 1050; width: 260px; }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-right: 0; }
+            .stat-card .number { font-size: 1.5rem; }
+            .stat-card .icon { width: 50px; height: 50px; line-height: 50px; font-size: 1.8rem; }
+        }
+        
+        @media print {
+            .sidebar, .navbar, .no-print, .theme-selector, .action-buttons, .btn, .card-header .btn,
+            .stat-card, .filter-row, .card-header button, .dropdown, #sidebarToggle, .inventory-note,
+            .modal, .modal-backdrop, .row.mb-4, .material-tabs, .units-tabs, .suppliers-tabs, 
+            .contractors-tabs, .warehouses-tabs, .chart-container { display: none !important; }
+            .print-hide-btn, .action-icons { display: none !important; }
+            .main-content { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+            .card { box-shadow: none !important; border: none !important; margin: 0 !important; padding: 0 !important; }
+            .data-table th, .data-table td { border: 1px solid #ddd !important; padding: 8px !important; }
+        }
+
+        /* ===== صفحة تسجيل الدخول ===== */
+        #loginPage {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://miaoda-conversation-file.s3cdn.medo.dev/user-bvp7c5ef6dc0/app-bvp8c3qwdqm9/20260525/Gemini_Generated_Image_594wso594wso594w.png') center center / cover no-repeat;
+            z-index: 9999; display: flex; align-items: center; justify-content: center;
+        }
+        #loginPage .login-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(4px);
+        }
+        #loginPage .login-box {
+            position: relative; z-index: 1; background: rgba(255,255,255,0.97);
+            border-radius: 24px; padding: 45px 40px; width: 100%; max-width: 420px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.35); text-align: center;
+            animation: slideUp 0.6s ease;
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        #loginPage .login-logo {
+            width: 110px; height: 110px;
+            border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+            margin-bottom: 20px; overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+        #loginPage h3 { color: #1a1a2e; font-weight: 700; margin-bottom: 5px; font-size: 1.5rem; }
+        #loginPage .login-subtitle { color: #888; font-size: 0.85rem; margin-bottom: 30px; }
+        #loginPage .form-control {
+            border-radius: 14px; padding: 13px 18px; border: 2px solid #eee;
+            font-size: 15px; transition: all 0.3s; text-align: right;
+        }
+        #loginPage .form-control:focus { border-color: #f96332; box-shadow: 0 0 0 4px rgba(249,99,50,0.12); }
+        #loginPage .input-group-text {
+            border-radius: 14px 0 0 14px; background: #f8f9fa; border: 2px solid #eee; border-left: none;
+        }
+        #loginPage .btn-login {
+            background: linear-gradient(135deg, #f96332, #ff7b3a); color: white; border: none;
+            border-radius: 14px; padding: 14px; font-size: 16px; font-weight: 700;
+            width: 100%; margin-top: 20px; transition: all 0.3s; letter-spacing: 0.5px;
+        }
+        #loginPage .btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(249,99,50,0.4); }
+        #loginPage .login-error {
+            background: #fff0f0; color: #dc3545; border-radius: 12px; padding: 12px;
+            margin-top: 15px; font-size: 14px; display: none; border: 1px solid #ffc0c0;
+        }
+        #loginPage .password-toggle {
+            position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+            cursor: pointer; color: #888; z-index: 5;
+        }
+        .input-wrap { position: relative; }
+
+        /* ===== بطاقة المستخدم في الشريط العلوي ===== */
+        .user-profile-btn {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: rgba(255,255,255,0.18); border-radius: 40px;
+            padding: 6px 14px 6px 10px; cursor: pointer; border: none;
+            color: white; font-weight: 600; transition: all 0.3s;
+        }
+        .user-profile-btn:hover { background: rgba(255,255,255,0.3); }
+        .user-avatar-nav {
+            width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
+            border: 2px solid rgba(255,255,255,0.7); background: #fff;
+        }
+        .user-name-nav { font-size: 0.9rem; }
+
+        /* ===== مودال الملف الشخصي ===== */
+        #profileModal .modal-content { border-radius: 24px; border: none; }
+        #profileModal .modal-header { background: linear-gradient(135deg, #f96332, #ff7b3a); border-radius: 24px 24px 0 0; color: white; border: none; }
+        #profileModal .profile-avatar-wrap { position: relative; display: inline-block; }
+        #profileModal .profile-big-avatar {
+            width: 120px; height: 120px; border-radius: 50%; object-fit: cover;
+            border: 4px solid #f96332; box-shadow: 0 8px 25px rgba(249,99,50,0.3);
+        }
+        #profileModal .avatar-edit-btn {
+            position: absolute; bottom: 0; left: 0;
+            background: #f96332; color: white; border-radius: 50%;
+            width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; border: 2px solid white; font-size: 14px; transition: all 0.3s;
+        }
+        #profileModal .avatar-edit-btn:hover { background: #e05328; transform: scale(1.1); }
+
+        /* ===== بطاقات الصلاحيات ===== */
+        .perm-card {
+            border: 2px solid #e0e0e0; border-radius: 14px; padding: 14px 10px;
+            text-align: center; cursor: pointer; transition: all 0.25s;
+            background: #fafafa; user-select: none;
+        }
+        .perm-card:hover { border-color: #f96332; background: #fff5f0; }
+        .perm-card.selected {
+            border-color: #f96332; background: linear-gradient(135deg, rgba(249,99,50,0.12), rgba(255,123,58,0.08));
+            box-shadow: 0 4px 12px rgba(249,99,50,0.2);
+        }
+        .perm-card i { font-size: 1.6rem; color: #aaa; display: block; margin-bottom: 8px; transition: color 0.25s; }
+        .perm-card.selected i { color: #f96332; }
+        .perm-card span { font-size: 0.82rem; font-weight: 600; color: #555; }
+        .perm-card.selected span { color: #f96332; }
+
+        /* ===== شارات الصلاحيات في الجدول ===== */
+        .perm-badge {
+            display: inline-block; background: rgba(249,99,50,0.12); color: #f96332;
+            border-radius: 20px; padding: 3px 10px; font-size: 11px; font-weight: 600;
+            margin: 2px; border: 1px solid rgba(249,99,50,0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== صفحة تسجيل الدخول ===== -->
+    <div id="loginPage">
+        <div class="login-overlay"></div>
+        <div class="login-box">
+            <div class="login-logo">
+                <img src="https://miaoda-conversation-file.s3cdn.medo.dev/user-bvp7c5ef6dc0/app-bvp8c3qwdqm9/20260531/74e07c13-e339-4175-a84d-826053d6ea83.jpg" alt="شعار بصرة كومباوند" style="width:110px;height:110px;object-fit:cover;border-radius:50%;">
+            </div>
+            <h3>مجمع الجارح السكني</h3>
+            <p class="login-subtitle">نظام إدارة المخزن — يرجى تسجيل الدخول للمتابعة</p>
+            <div class="mb-3 text-start">
+                <label class="form-label fw-bold mb-1" style="color:#555;">اسم المستخدم</label>
+                <div class="input-wrap">
+                    <input type="text" id="loginUsername" class="form-control" placeholder="أدخل اسم المستخدم" autocomplete="username">
+                </div>
+            </div>
+            <div class="mb-2 text-start">
+                <label class="form-label fw-bold mb-1" style="color:#555;">كلمة المرور</label>
+                <div class="input-wrap">
+                    <input type="password" id="loginPassword" class="form-control" placeholder="أدخل كلمة المرور" autocomplete="current-password">
+                    <span class="password-toggle" onclick="toggleLoginPassword()">
+                        <i class="fas fa-eye" id="togglePassIcon"></i>
+                    </span>
+                </div>
+            </div>
+            <div class="login-error" id="loginError">
+                <i class="fas fa-exclamation-triangle"></i> اسم المستخدم أو كلمة المرور غير صحيحة
+            </div>
+            <button class="btn btn-login" onclick="doLogin()">
+                <i class="fas fa-sign-in-alt ms-2"></i> تسجيل الدخول
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== المحتوى الرئيسي (مخفي حتى تسجيل الدخول) ===== -->
+    <div id="mainApp" style="display:none;">
+
+    <div class="sidebar" id="sidebar">
+        <div class="text-center mb-4">
+            <div class="d-inline-flex mb-2" style="width: 80px; height: 80px; border-radius: 50%; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                <img src="https://miaoda-conversation-file.s3cdn.medo.dev/user-bvp7c5ef6dc0/app-bvp8c3qwdqm9/20260531/74e07c13-e339-4175-a84d-826053d6ea83.jpg" alt="شعار" style="width:80px;height:80px;object-fit:cover;border-radius:50%;">
+            </div>
+            <h5 class="text-white mt-2">مجمع الجارح</h5>
+            <p class="text-white-50 small">نظام إدارة المخزن</p>
+        </div>
+        <nav class="nav flex-column">
+            <a class="nav-link active" href="#" data-section="dashboard" data-perm="dashboard"><i class="fas fa-tachometer-alt"></i> لوحة التحكم</a>
+            <a class="nav-link" href="#" data-section="workprogress" data-perm="dashboard"><i class="fas fa-tasks"></i> تقدم الأعمال</a>
+            <a class="nav-link" href="#" data-section="materials" data-perm="materials"><i class="fas fa-boxes"></i> المواد</a>
+            <a class="nav-link" href="#" data-section="units" data-perm="units"><i class="fas fa-building"></i> الوحدات السكنية</a>
+            <a class="nav-link" href="#" data-section="suppliers" data-perm="suppliers"><i class="fas fa-truck"></i> الموردين</a>
+            <a class="nav-link" href="#" data-section="contractors" data-perm="contractors"><i class="fas fa-hard-hat"></i> المتعهدون</a>
+            <a class="nav-link" href="#" data-section="warehouses" data-perm="warehouses"><i class="fas fa-warehouse"></i> المخازن والتقارير</a>
+            <a class="nav-link admin-only" href="#" data-section="usermgmt" data-perm="usermgmt" style="display:none;"><i class="fas fa-users-cog"></i> إدارة المستخدمين</a>
+        </nav>
+        <div class="position-absolute bottom-0 w-100 p-3">
+            <hr class="bg-white-50">
+        </div>
+    </div>
+
+    <div class="main-content">
+        <nav class="navbar navbar-expand-lg">
+            <div class="container-fluid">
+                <button class="btn btn-link d-md-none text-white" id="sidebarToggle"><i class="fas fa-bars fa-2x"></i></button>
+                <a class="navbar-brand" href="#"><img src="https://miaoda-conversation-file.s3cdn.medo.dev/user-bvp7c5ef6dc0/app-bvp8c3qwdqm9/20260531/74e07c13-e339-4175-a84d-826053d6ea83.jpg" alt="شعار" style="width:38px;height:38px;object-fit:cover;border-radius:50%;margin-left:10px;vertical-align:middle;"> مجمع الجارح السكني</a>
+                <div class="d-flex align-items-center gap-2 ms-3 no-print">
+                    <button id="exportDataBtn" class="btn btn-sm btn-outline-light" title="تصدير البيانات"><i class="fas fa-download ms-1"></i> تصدير</button>
+                    <button id="importDataBtn" class="btn btn-sm btn-outline-light" title="استيراد البيانات"><i class="fas fa-upload ms-1"></i> استيراد</button>
+                </div>
+                <div class="ms-auto">
+                    <div class="theme-selector no-print" style="display:none !important;">
+                        <i class="fas fa-palette"></i>
+                        <select id="themeSelect" class="form-select form-select-sm">
+                            <option value="default">🎨 الثيم الافتراضي</option>
+                            <option value="dark">🌙 داكن</option>
+                            <option value="green">🌿 أخضر</option>
+                            <option value="blue">💙 أزرق</option>
+                            <option value="purple">💜 بنفسجي</option>
+                        </select>
+                    </div>
+                    <div class="dropdown d-inline-block ms-3">
+                        <button class="user-profile-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img id="navUserAvatar" class="user-avatar-nav" src="" alt="صورة المستخدم">
+                            <span class="user-name-nav" id="navUserName">جعفر</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" style="border-radius:16px; min-width:200px;">
+                            <li>
+                                <div class="px-3 py-2 text-center border-bottom">
+                                    <img id="dropdownUserAvatar" src="" alt="" style="width:55px;height:55px;border-radius:50%;object-fit:cover;border:2px solid #f96332;margin-bottom:6px;">
+                                    <div class="fw-bold" id="dropdownUserName">جعفر</div>
+                                    <div class="text-muted small">مدير النظام</div>
+                                </div>
+                            </li>
+                            <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#profileModal"><i class="fas fa-user-edit text-warning ms-2"></i> تعديل الملف الشخصي</a></li>
+                            <li><a class="dropdown-item" href="#" id="printReportBtn"><i class="fas fa-print text-primary ms-2"></i> طباعة</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#aboutModal"><i class="fas fa-info-circle text-info ms-2"></i> حول النظام</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="#" onclick="doLogout()"><i class="fas fa-sign-out-alt ms-2"></i> تسجيل الخروج</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Dashboard Section - منظم ومحسن -->
+        <div id="dashboard" class="content-section active">
+            <!-- الصف الأول: البطاقات الإحصائية الرئيسية -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="stat-card">
+                        <div class="icon"><i class="fas fa-boxes fa-2x" style="color: #f96332;"></i></div>
+                        <div class="number" id="totalMaterials">0</div>
+                        <div class="title">إجمالي المواد</div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="stat-card">
+                        <div class="icon"><i class="fas fa-building fa-2x" style="color: #2ca8ff;"></i></div>
+                        <div class="number" id="totalUnits">0</div>
+                        <div class="title">الوحدات السكنية</div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="stat-card">
+                        <div class="icon"><i class="fas fa-truck fa-2x" style="color: #18ce0f;"></i></div>
+                        <div class="number" id="totalSuppliers">0</div>
+                        <div class="title">الموردين</div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="stat-card">
+                        <div class="icon"><i class="fas fa-hard-hat fa-2x" style="color: #ffb236;"></i></div>
+                        <div class="number" id="totalContractors">0</div>
+                        <div class="title">المتعهدون</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- الصف الثاني: بطاقات إضافية للعمليات -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="stat-card">
+                        <div class="icon"><i class="fas fa-cart-plus fa-2x" style="color: #20c997;"></i></div>
+                        <div class="number" id="totalPurchasesCount">0</div>
+                        <div class="title">عمليات الشراء</div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="stat-card">
+                        <div class="icon"><i class="fas fa-exchange-alt fa-2x" style="color: #ff6b6b;"></i></div>
+                        <div class="number" id="totalWithdrawalsCount">0</div>
+                        <div class="title">عمليات السحب</div>
+                    </div>
+                </div>
+                <div class="col-md-12 col-lg-6">
+                    <div class="stat-card">
+                        <div class="icon"><i class="fas fa-chart-line fa-2x" style="color: #f96332;"></i></div>
+                        <div class="number" id="totalInventoryValue">0</div>
+                        <div class="title">إجمالي أصناف المخزون</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- الصف الثالث: الرسم البياني + أحدث المشتريات -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5><i class="fas fa-chart-pie"></i> أكثر المواد توفرًا في المخزون</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="topMaterialsChart" width="400" height="250" style="max-width:100%; height:auto;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5><i class="fas fa-history"></i> أحدث المشتريات</h5>
+                            <button onclick="printTable('latestPurchasesTable')" class="btn btn-sm btn-outline-light"><i class="fas fa-print"></i> طباعة</button>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="latest-purchases-table" id="latestPurchasesTable">
+                                    <thead><tr><th>المادة</th><th>المورد</th><th>الكمية</th><th>التاريخ</th></tr></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- الصف الرابع: أحدث السحوبات -->
+            <div class="row g-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5><i class="fas fa-exchange-alt"></i> أحدث السحوبات</h5>
+                            <button onclick="printTable('latestWithdrawalsTable')" class="btn btn-sm btn-outline-light"><i class="fas fa-print"></i> طباعة</button>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="data-table" id="latestWithdrawalsTable">
+                                    <thead><tr><th>المادة</th><th>المتعهد</th><th>الكمية</th><th>التاريخ</th></tr></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- قسم تقدم الأعمال -->
+        <div id="workprogress" class="content-section">
+
+            <!-- تبويبات تقدم الأعمال -->
+            <div class="material-tabs mb-3">
+                <div class="material-tab active" data-wp-tab="wp-view-panel">🏘️ عرض الزون</div>
+                <div class="material-tab" data-wp-tab="wp-add-panel">➕ إضافة زون / وحدة</div>
+            </div>
+
+            <!-- ===== تبويب: عرض الزون ===== -->
+            <div id="wp-view-panel" class="material-tab-content active">
+
+                <!-- إحصائيات -->
+                <div class="row g-3 mb-4" id="wpStatsRow">
+                    <div class="col-6 col-md-3"><div class="stat-card text-center p-3"><div class="icon"><i class="fas fa-map-marked-alt fa-2x" style="color:#f96332;"></i></div><div class="number" id="wpTotalZones">0</div><div class="title">الزونات</div></div></div>
+                    <div class="col-6 col-md-3"><div class="stat-card text-center p-3"><div class="icon"><i class="fas fa-building fa-2x" style="color:#2ca8ff;"></i></div><div class="number" id="wpTotalUnits">0</div><div class="title">الوحدات</div></div></div>
+                    <div class="col-6 col-md-3"><div class="stat-card text-center p-3"><div class="icon"><i class="fas fa-check-circle fa-2x" style="color:#18ce0f;"></i></div><div class="number" id="wpDoneUnits">0</div><div class="title">منجزة</div></div></div>
+                    <div class="col-6 col-md-3"><div class="stat-card text-center p-3"><div class="icon"><i class="fas fa-chart-pie fa-2x" style="color:#ffb236;"></i></div><div class="number" id="wpAvgProgress">0%</div><div class="title">الإنجاز الكلي</div></div></div>
+                </div>
+
+                <!-- شريط البحث والتصفية -->
+                <div class="card mb-3">
+                    <div class="card-body py-3">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-md-4">
+                                <input type="text" id="wpSearchInput" class="form-control" placeholder="🔍 بحث في الزونات والوحدات...">
+                            </div>
+                            <div class="col-md-3">
+                                <select id="wpFilterStage" class="form-select">
+                                    <option value="">كل المراحل</option>
+                                    <option value="أساسات">أساسات</option>
+                                    <option value="هيكل">هيكل</option>
+                                    <option value="تشطيبات">تشطيبات</option>
+                                    <option value="إنجاز كامل">إنجاز كامل</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <select id="wpFilterProgress" class="form-select">
+                                    <option value="">كل النسب</option>
+                                    <option value="0-25">0% - 25%</option>
+                                    <option value="26-50">26% - 50%</option>
+                                    <option value="51-75">51% - 75%</option>
+                                    <option value="76-100">76% - 100%</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <button class="btn btn-sm btn-outline-secondary w-100" onclick="showWpChangeLog()"><i class="fas fa-history ms-1"></i> السجل</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- بطاقات الزونات -->
+                <div id="wpZonesGrid" class="row g-3 mb-4"></div>
+
+                <!-- وحدات الزون المحدد -->
+                <div id="wpUnitsSection" style="display:none;">
+                    <div class="d-flex align-items-center mb-3 gap-2">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="closeWpUnits()"><i class="fas fa-arrow-right ms-1"></i> عودة</button>
+                        <h5 class="mb-0" id="wpSelectedZoneName" style="color:#f96332;"></h5>
+                    </div>
+                    <div id="wpUnitsList" class="row g-3"></div>
+                </div>
+            </div>
+
+            <!-- ===== تبويب: إضافة زون / وحدة ===== -->
+            <div id="wp-add-panel" class="material-tab-content">
+                <div class="row g-4">
+                    <!-- نموذج إضافة زون -->
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header"><h5><i class="fas fa-map-marked-alt"></i> إضافة زون جديد</h5></div>
+                            <div class="card-body">
+                                <div class="mb-3"><label class="form-label">اسم الزون <span class="text-danger">*</span></label><input type="text" id="wpNewZoneName" class="form-control" placeholder="مثال: زون A"></div>
+                                <button class="btn btn-primary" onclick="addWpZone()"><i class="fas fa-plus ms-1"></i> حفظ الزون</button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- نموذج إضافة وحدة سكنية -->
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header"><h5><i class="fas fa-home"></i> إضافة وحدة سكنية</h5></div>
+                            <div class="card-body">
+                                <div class="row g-2">
+                                    <div class="col-6"><label class="form-label">رقم الوحدة <span class="text-danger">*</span></label><input type="text" id="wpUnitNumber" class="form-control" placeholder="مثال: 101"></div>
+                                    <div class="col-6"><label class="form-label">الزون <span class="text-danger">*</span></label><select id="wpUnitZone" class="form-select"><option value="">-- اختر الزون --</option></select></div>
+                                    <div class="col-12"><label class="form-label">مرحلة التقدم <span class="text-danger">*</span></label><input type="text" id="wpUnitStage" class="form-control" placeholder="اكتب مرحلة التقدم يدوياً (مثال: مرحلة الأساس، مرحلة التشطيب...)"></div>
+                                    <div class="col-12">
+                                        <label class="form-label">صورة الوحدة <span class="text-danger">*</span></label>
+                                        <div id="wpUnitImageDropZone" style="border:2px dashed #ddd;border-radius:16px;padding:25px;text-align:center;cursor:pointer;transition:all 0.3s;background:#fafafa;position:relative;" onmouseenter="this.style.borderColor='#f96332';this.style.background='#fff5f0';" onmouseleave="this.style.borderColor='#ddd';this.style.background='#fafafa';">
+                                            <input type="file" id="wpUnitImageFile" accept="image/*" style="position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;" onchange="handleWpUnitImageUpload(this)">
+                                            <div id="wpUnitImagePreviewWrap">
+                                                <i class="fas fa-cloud-upload-alt fa-3x" style="color:#ccc;margin-bottom:10px;"></i>
+                                                <p style="color:#888;margin:0;font-size:14px;">اضغط هنا أو اسحب صورة لتحميلها</p>
+                                                <p style="color:#aaa;font-size:12px;margin-top:5px;">JPEG, PNG, JPG</p>
+                                            </div>
+                                            <img id="wpUnitImagePreview" style="display:none;max-width:100%;max-height:180px;border-radius:12px;margin-top:10px;box-shadow:0 4px 15px rgba(0,0,0,0.1);">
+                                            <button type="button" id="wpUnitImageRemoveBtn" class="btn btn-sm btn-danger mt-2" style="display:none;position:relative;z-index:3;" onclick="removeWpUnitImage(event)"><i class="fas fa-trash"></i> حذف الصورة</button>
+                                        </div>
+                                        <input type="hidden" id="wpUnitImageBase64">
+                                    </div>
+                                    <div class="col-12"><label class="form-label">ملاحظات</label><textarea id="wpUnitNotes" class="form-control" rows="2" placeholder="ملاحظات اختيارية..."></textarea></div>
+                                </div>
+                                <button class="btn btn-primary mt-3" onclick="addWpUnit()"><i class="fas fa-plus ms-1"></i> حفظ الوحدة السكنية</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- مودال تعديل زون -->
+        <div class="modal fade" id="wpEditZoneModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">تعديل الزون</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><label class="form-label">اسم الزون</label><input type="text" id="wpEditZoneNameInput" class="form-control"><input type="hidden" id="wpEditZoneId"></div><div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button><button class="btn btn-primary" onclick="saveEditWpZone()">حفظ التعديلات</button></div></div></div></div>
+
+        <!-- مودال تعديل وحدة -->
+        <div class="modal fade" id="wpEditUnitModal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">تعديل الوحدة السكنية</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="row g-2"><div class="col-6"><label class="form-label">رقم الوحدة</label><input type="text" id="wpEditUnitNumber" class="form-control"></div><div class="col-6"><label class="form-label">الزون</label><select id="wpEditUnitZone" class="form-select"></select></div><div class="col-12"><label class="form-label">مرحلة التقدم</label><input type="text" id="wpEditUnitStage" class="form-control" placeholder="اكتب مرحلة التقدم يدوياً..."></div><div class="col-12"><label class="form-label">صورة الوحدة</label><div id="wpEditUnitImageDropZone" style="border:2px dashed #ddd;border-radius:16px;padding:20px;text-align:center;cursor:pointer;transition:all 0.3s;background:#fafafa;position:relative;" onmouseenter="this.style.borderColor='#f96332';this.style.background='#fff5f0';" onmouseleave="this.style.borderColor='#ddd';this.style.background='#fafafa';"><input type="file" id="wpEditUnitImageFile" accept="image/*" style="position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;" onchange="handleWpEditUnitImageUpload(this)"><div id="wpEditUnitImagePreviewWrap"><i class="fas fa-cloud-upload-alt fa-2x" style="color:#ccc;margin-bottom:8px;"></i><p style="color:#888;margin:0;font-size:13px;">اضغط هنا لتحميل صورة جديدة</p></div><img id="wpEditUnitImagePreview" style="display:none;max-width:100%;max-height:150px;border-radius:12px;margin-top:8px;box-shadow:0 4px 15px rgba(0,0,0,0.1);"><button type="button" id="wpEditUnitImageRemoveBtn" class="btn btn-sm btn-danger mt-2" style="display:none;position:relative;z-index:3;" onclick="removeWpEditUnitImage(event)"><i class="fas fa-trash"></i> حذف الصورة</button></div><input type="hidden" id="wpEditUnitImageBase64"></div><div class="col-12"><label class="form-label">ملاحظات</label><textarea id="wpEditUnitNotes" class="form-control" rows="2"></textarea></div></div><input type="hidden" id="wpEditUnitId"></div><div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button><button class="btn btn-primary" onclick="saveEditWpUnit()">حفظ التعديلات</button></div></div></div></div>
+
+        <!-- مودال تأكيد الحذف -->
+        <div class="modal fade" id="wpDeleteModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title text-danger"><i class="fas fa-trash ms-2"></i>تأكيد الحذف</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><p id="wpDeleteMsg">هل أنت متأكد من الحذف؟</p></div><div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button><button class="btn btn-danger" id="wpDeleteConfirmBtn">تأكيد الحذف</button></div></div></div></div>
+
+        <!-- مودال سجل التغييرات -->
+        <div class="modal fade" id="wpChangeLogModal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header"><h5 class="modal-title"><i class="fas fa-history ms-2"></i>سجل التغييرات</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" style="max-height:450px;overflow-y:auto;"><div id="wpChangeLogList"></div></div></div></div></div>
+<!-- باقي الأقسام (نفس الأصل بدون تغيير) -->
+        <div id="materials" class="content-section">
+            <div class="material-tabs"><div class="material-tab active" data-tab="add-material-panel">➕ إضافة مادة جديدة</div><div class="material-tab" data-tab="withdraw-material-panel">📤 سحب مواد</div></div>
+            <div id="add-material-panel" class="material-tab-content active">
+                <div class="card"><div class="card-header"><h5><i class="fas fa-plus-circle"></i> إضافة مادة جديدة</h5></div><div class="card-body"><div class="row g-3"><div class="col-md-4"><label>اسم المادة</label><input type="text" id="materialName" class="form-control"></div><div class="col-md-4"><label>الكمية الأولية</label><input type="number" id="materialQty" class="form-control" value="0"></div><div class="col-md-4"><label>الوحدة</label><input type="text" id="materialUnit" class="form-control" value="قطعة"></div><div class="col-12"><button id="addMaterialBtn" class="btn btn-primary"><i class="fas fa-plus"></i> إضافة مادة</button></div></div></div></div>
+                <div class="card mt-4"><div class="card-header d-flex justify-content-between align-items-center"><h5><i class="fas fa-list"></i> قائمة المواد</h5><button onclick="printTable('materialsTable')" class="btn btn-sm btn-outline-light"><i class="fas fa-print"></i> طباعة</button></div><div class="card-body p-0"><div class="table-responsive"><div id="materialsList" class="p-3"></div></div></div></div>
+            </div>
+            <div id="withdraw-material-panel" class="material-tab-content">
+                <div class="card"><div class="card-header"><h5><i class="fas fa-hand-holding-heart"></i> تسجيل سحب مواد</h5></div><div class="card-body"><div class="row g-3"><div class="col-md-4"><label>المادة (الكمية المتاحة)</label><select id="withdrawMaterialSelect" class="form-select"></select></div><div class="col-md-4"><label>المتعهد</label><select id="withdrawContractorSelect" class="form-select"></select></div><div class="col-md-4"><label>الكمية</label><input type="number" id="withdrawQty" class="form-control" value="1"></div><div class="col-md-6"><label>مكان الصرف</label><select id="materialLocationSelect" class="form-select"></select></div><div class="col-md-6"><label>التاريخ</label><input type="date" id="withdrawDate" class="form-control"></div><div class="col-12"><button id="recordWithdrawBtn" class="btn btn-warning"><i class="fas fa-exchange-alt"></i> تسجيل سحب</button></div></div></div></div>
+            </div>
+        </div>
+
+        <div id="units" class="content-section">
+            <div class="units-tabs"><div class="units-tab active" data-unit-tab="add-unit-panel">🏠 إضافة وحدة سكنية</div><div class="units-tab" data-unit-tab="report-unit-panel">📊 تقرير صرف المواد للوحدات</div></div>
+            <div id="add-unit-panel" class="units-tab-content active">
+                <div class="card"><div class="card-header"><h5><i class="fas fa-plus-circle"></i> إضافة وحدة سكنية</h5></div><div class="card-body"><div class="row g-3"><div class="col-md-6"><label>رقم/اسم الوحدة</label><input type="text" id="unitName" class="form-control"></div><div class="col-md-6"><label>ملاحظات</label><textarea id="unitNotes" class="form-control" rows="2"></textarea></div><div class="col-12"><button id="addUnitBtn" class="btn btn-primary"><i class="fas fa-plus"></i> إضافة وحدة</button></div></div></div></div>
+                <div class="card mt-4"><div class="card-header d-flex justify-content-between align-items-center"><h5><i class="fas fa-list"></i> قائمة الوحدات</h5><button onclick="printTable('unitsTable')" class="btn btn-sm btn-outline-light"><i class="fas fa-print"></i> طباعة</button></div><div class="card-body p-0"><div class="table-responsive"><div id="unitsList" class="p-3"></div></div></div></div>
+            </div>
+            <div id="report-unit-panel" class="units-tab-content">
+                <div class="card"><div class="card-header"><h5><i class="fas fa-chart-line"></i> تقرير صرف المواد للوحدات السكنية</h5></div><div class="card-body"><div class="filter-row"><div class="filter-group"><label>🏠 اختر وحدة:</label><select id="unitFilterSelect" class="form-select"></select></div><div class="filter-group"><label>📦 المادة:</label><select id="materialFilterSelect" class="form-select"></select></div><div><button id="showUnitConsumptionReportBtn" class="btn btn-primary">📊 عرض التقرير</button></div><div><button id="printUnitReportBtn" class="btn btn-secondary">🖨️ طباعة</button></div></div><div id="unitReportOutput" style="background: #f8f9fa; border-radius: 16px; padding: 20px; min-height: 300px; margin-top: 20px;"></div></div></div>
+            </div>
+        </div>
+
+        <div id="suppliers" class="content-section">
+            <div class="suppliers-tabs"><div class="suppliers-tab active" data-supplier-tab="add-supplier-panel">🏢 إضافة مورد</div><div class="suppliers-tab" data-supplier-tab="purchase-supplier-panel">📦 توريد (شراء)</div><div class="suppliers-tab" data-supplier-tab="purchase-report-panel">📋 كشف المشتريات</div></div>
+            <div id="add-supplier-panel" class="suppliers-tab-content active">
+                <div class="card"><div class="card-header"><h5><i class="fas fa-plus-circle"></i> إضافة مورد</h5></div><div class="card-body"><div class="row g-3"><div class="col-md-8"><label>اسم المورد</label><input type="text" id="supplierName" class="form-control"></div><div class="col-md-4"><button id="addSupplierBtn" class="btn btn-primary mt-4"><i class="fas fa-plus"></i> إضافة مورد</button></div></div></div></div>
+                <div class="card mt-4"><div class="card-header d-flex justify-content-between align-items-center"><h5><i class="fas fa-list"></i> قائمة الموردين</h5><button onclick="printTable('suppliersTable')" class="btn btn-sm btn-outline-light"><i class="fas fa-print"></i> طباعة</button></div><div class="card-body p-0"><div class="table-responsive"><div id="suppliersList" class="p-3"></div></div></div></div>
+            </div>
+            <div id="purchase-supplier-panel" class="suppliers-tab-content">
+                <div class="card"><div class="card-header"><h5><i class="fas fa-cart-plus"></i> تسجيل شراء (توريد)</h5></div><div class="card-body"><div class="row g-3"><div class="col-md-4"><label>المادة</label><select id="purchaseMaterialSelect" class="form-select"></select></div><div class="col-md-4"><label>المورد</label><select id="purchaseSupplierSelect" class="form-select"></select></div><div class="col-md-4"><label>الكمية</label><input type="number" id="purchaseQty" class="form-control" value="1"></div><div class="col-md-3"><label>رقم القائمة</label><input type="text" id="purchaseInvoiceNo" class="form-control"></div><div class="col-md-3"><label>رقم السيارة</label><input type="text" id="truckNumber" class="form-control"></div><div class="col-md-3"><label>اسم السائق</label><input type="text" id="driverName" class="form-control"></div><div class="col-md-3"><label>التاريخ</label><input type="date" id="purchaseDate" class="form-control"></div><div class="col-12"><button id="recordPurchaseBtn" class="btn btn-success"><i class="fas fa-check"></i> تسجيل شراء</button></div></div></div></div>
+            </div>
+            <div id="purchase-report-panel" class="suppliers-tab-content">
+                <div class="card"><div class="card-header"><h5><i class="fas fa-chart-line"></i> كشف المشتريات</h5></div><div class="card-body"><div class="filter-row"><div class="filter-group"><label>🏢 المورد</label><select id="purchaseReportSupplier" class="form-select"></select></div><div class="filter-group"><label>📦 المادة</label><select id="purchaseReportMaterial" class="form-select"></select></div><div class="filter-group"><label>📅 من تاريخ</label><input type="date" id="purchaseDateFrom" class="form-control"></div><div class="filter-group"><label>📅 إلى تاريخ</label><input type="date" id="purchaseDateTo" class="form-control"></div><div><button id="showPurchaseReportBtn" class="btn btn-success">📊 عرض</button></div><div><button id="printPurchaseReportBtn" class="btn btn-secondary">🖨️ طباعة</button></div></div><div id="purchaseReportOutput" style="background: #f8f9fa; border-radius: 16px; padding: 20px; min-height: 300px; margin-top: 20px;"></div></div></div>
+            </div>
+        </div>
+
+        <div id="contractors" class="content-section">
+            <div class="contractors-tabs"><div class="contractors-tab active" data-contractor-tab="add-contractor-panel">👷 إضافة متعهد</div><div class="contractors-tab" data-contractor-tab="report-contractor-panel">📋 كشف المتعهدين (سحوبات المواد)</div></div>
+            <div id="add-contractor-panel" class="contractors-tab-content active">
+                <div class="card"><div class="card-header"><h5><i class="fas fa-plus-circle"></i> إضافة متعهد</h5></div><div class="card-body"><div class="row g-3"><div class="col-md-8"><label>اسم المتعهد</label><input type="text" id="contractorName" class="form-control"></div><div class="col-md-4"><button id="addContractorBtn" class="btn btn-primary mt-4"><i class="fas fa-plus"></i> إضافة متعهد</button></div></div></div></div>
+                <div class="card mt-4"><div class="card-header d-flex justify-content-between align-items-center"><h5><i class="fas fa-list"></i> قائمة المتعهدين</h5><button onclick="printTable('contractorsTable')" class="btn btn-sm btn-outline-light"><i class="fas fa-print"></i> طباعة</button></div><div class="card-body p-0"><div class="table-responsive"><div id="contractorsList" class="p-3"></div></div></div></div>
+            </div>
+            <div id="report-contractor-panel" class="contractors-tab-content">
+                <div class="card"><div class="card-header"><h5><i class="fas fa-chart-line"></i> كشف المتعهدين (سحوبات المواد)</h5></div><div class="card-body"><div class="filter-row"><div class="filter-group"><label>👷 المتعهد</label><select id="withdrawReportContractor" class="form-select"></select></div><div class="filter-group"><label>📦 المادة</label><select id="withdrawReportMaterial" class="form-select"></select></div><div class="filter-group"><label>📅 من تاريخ</label><input type="date" id="withdrawDateFrom" class="form-control"></div><div class="filter-group"><label>📅 إلى تاريخ</label><input type="date" id="withdrawDateTo" class="form-control"></div><div><button id="showWithdrawReportBtn" class="btn btn-info">📊 عرض</button></div><div><button id="printWithdrawReportBtn" class="btn btn-secondary">🖨️ طباعة</button></div></div><div id="contractorReportOutput" style="background: #f8f9fa; border-radius: 16px; padding: 20px; min-height: 300px; margin-top: 20px;"></div></div></div>
+            </div>
+        </div>
+
+        <div id="warehouses" class="content-section">
+            <div class="warehouses-tabs"><div class="warehouses-tab active" data-warehouse-tab="inventory-panel">📦 المخزون الحالي</div><div class="warehouses-tab" data-warehouse-tab="daily-panel">📅 التقرير اليومي</div><div class="warehouses-tab" data-warehouse-tab="reports-panel">📊 التقارير</div></div>
+            <div id="inventory-panel" class="warehouses-tab-content active">
+                <div class="card"><div class="card-header"><h5><i class="fas fa-boxes"></i> المخزون الحالي</h5></div><div class="card-body"><div class="filter-row"><div class="filter-group"><label>📅 التاريخ (لعرض المخزون في هذا التاريخ)</label><input type="date" id="inventoryDate" class="form-control"></div><div class="filter-group"><label>📦 المادة</label><select id="inventoryMaterialFilter" class="form-select"></select></div><div><button id="showInventoryReportBtn" class="btn btn-primary">📊 عرض المخزون</button></div><div><button id="printInventoryReportBtn" class="btn btn-secondary">🖨️ طباعة</button></div></div><div id="inventoryReportOutput" style="background: #f8f9fa; border-radius: 16px; padding: 20px; min-height: 300px; margin-top: 20px;"></div></div></div>
+            </div>
+            <div id="daily-panel" class="warehouses-tab-content">
+                <div class="card"><div class="card-header"><h5><i class="fas fa-calendar-day"></i> التقرير اليومي</h5></div><div class="card-body"><div class="filter-row"><div class="filter-group"><label>📅 التاريخ:</label><input type="date" id="dailyDate" class="form-control"></div><div class="filter-group"><label>👷 المتعهد:</label><select id="dailyContractorFilter" class="form-select"></select></div><div><button id="showDailyReportBtn" class="btn btn-warning">📊 عرض</button></div><div><button id="printDailyReportBtn" class="btn btn-secondary">🖨️ طباعة</button></div></div><div id="dailyReportOutput" style="background: #f8f9fa; border-radius: 16px; padding: 20px; min-height: 300px; margin-top: 20px;"></div></div></div>
+            </div>
+            <div id="reports-panel" class="warehouses-tab-content">
+                <div class="card"><div class="card-header"><h5><i class="fas fa-chart-line"></i> التقارير المتقدمة</h5></div><div class="card-body"><div class="row mb-4"><div class="col-md-4 col-lg-3 mb-3"><button id="reportMaterialsBtn" class="btn btn-secondary w-100 py-2"><i class="fas fa-box me-2"></i> تقرير المواد</button></div></div><div id="reportOutput" style="background: #f8f9fa; border-radius: 16px; padding: 20px; min-height: 300px; max-height: 500px; overflow: auto;"></div></div></div>
+            </div>
+        </div>
+
+        <!-- قسم إدارة المستخدمين - للمدير فقط -->
+        <div id="usermgmt" class="content-section">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5><i class="fas fa-users-cog"></i> إدارة المستخدمين</h5>
+                    <button class="btn btn-sm btn-outline-light" onclick="openAddUserModal()"><i class="fas fa-user-plus"></i> إضافة مستخدم جديد</button>
+                </div>
+                <div class="card-body">
+                    <div class="alert" style="background:#fff8f0;border-right:4px solid #f96332;border-radius:12px;color:#555;">
+                        <i class="fas fa-shield-alt" style="color:#f96332;"></i> <strong>المدير (جعفر)</strong> يملك صلاحية كاملة على جميع أقسام النظام ولا يمكن تعديله من هنا.
+                    </div>
+                    <div class="table-responsive mt-3">
+                        <table class="data-table" id="usersTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>اسم المستخدم</th>
+                                    <th>الصلاحيات الممنوحة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <tr><td colspan="4" class="text-center py-4 text-muted">لا يوجد مستخدمون مضافون بعد</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal fade" id="editPurchaseModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">تعديل عملية الشراء</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="editPurchaseModalBody"></div><div class="modal-footer"><button type="button" id="savePurchaseEditBtn" class="btn btn-primary">حفظ التعديلات</button><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button></div></div></div></div>
+    <div class="modal fade" id="editModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="modalTitle">تعديل</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="modalBody"></div><div class="modal-footer"><button type="button" id="saveEditBtn" class="btn btn-primary">حفظ</button><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button></div></div></div></div>
+    <div class="modal fade" id="aboutModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">نبذة عن النظام</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><p>نظام إدارة مخزن مجمع الجارح السكني<br>نسخة مطورة - لوحة تحكم منظمة واحترافية</p><p>✅ تم إعادة تنظيم لوحة التحكم بشكل عصري</p><p>✅ بطاقات إحصائية محسنة مع أيقونات دائرية</p><p>✅ تنسيق محسّن لجميع العناصر</p></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button></div></div></div></div>
+
+    <!-- مودال الملف الشخصي -->
+    <div class="modal fade" id="profileModal" tabindex="-1" aria-labelledby="profileModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="profileModalLabel" style="color:white;"><i class="fas fa-user-cog ms-2"></i> الملف الشخصي</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center py-4">
+                    <div class="profile-avatar-wrap mb-3">
+                        <img id="profileBigAvatar" src="" alt="صورة المستخدم" class="profile-big-avatar">
+                        <label for="profilePhotoInput" class="avatar-edit-btn" title="تغيير الصورة">
+                            <i class="fas fa-camera"></i>
+                        </label>
+                        <input type="file" id="profilePhotoInput" accept="image/*" style="display:none;">
+                    </div>
+                    <h4 class="fw-bold mb-0" id="profileDisplayName">جعفر</h4>
+                    <p class="text-muted small mb-3">مدير النظام</p>
+                    <div class="text-start px-3">
+                        <label class="form-label fw-bold">اسم العرض</label>
+                        <input type="text" id="profileNameInput" class="form-control" value="جعفر">
+                    </div>
+                    <div class="text-center mt-3">
+                        <p class="text-muted small"><i class="fas fa-info-circle ms-1"></i> اضغط على أيقونة الكاميرا لتغيير الصورة الشخصية</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="saveProfile()"><i class="fas fa-save ms-2"></i> حفظ التغييرات</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    </div><!-- نهاية mainApp -->
+
+    <!-- مودال إضافة/تعديل مستخدم -->
+    <div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content" style="border-radius:24px;border:none;">
+                <div class="modal-header" style="background:linear-gradient(135deg,#f96332,#ff7b3a);border-radius:24px 24px 0 0;border:none;">
+                    <h5 class="modal-title" id="userModalTitle" style="color:white;"><i class="fas fa-user-plus ms-2"></i> إضافة مستخدم جديد</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <input type="hidden" id="editUserId">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">اسم المستخدم <span class="text-danger">*</span></label>
+                            <input type="text" id="newUserName" class="form-control" placeholder="مثال: أحمد">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">كلمة المرور <span class="text-danger">*</span></label>
+                            <div class="input-wrap">
+                                <input type="password" id="newUserPass" class="form-control" placeholder="أدخل كلمة المرور">
+                                <span class="password-toggle" onclick="toggleNewUserPass()" style="position:absolute;left:15px;top:50%;transform:translateY(-50%);cursor:pointer;color:#888;">
+                                    <i class="fas fa-eye" id="newUserPassIcon"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <hr>
+                    <h6 class="fw-bold mb-3"><i class="fas fa-lock ms-2" style="color:#f96332;"></i> الصلاحيات الممنوحة لهذا المستخدم</h6>
+                    <div class="row g-2" id="permissionsGrid">
+                        <div class="col-6 col-md-4"><div class="perm-card" data-perm="dashboard"><i class="fas fa-tachometer-alt"></i><span>لوحة التحكم</span></div></div>
+                        <div class="col-6 col-md-4"><div class="perm-card" data-perm="materials"><i class="fas fa-boxes"></i><span>المواد</span></div></div>
+                        <div class="col-6 col-md-4"><div class="perm-card" data-perm="units"><i class="fas fa-building"></i><span>الوحدات السكنية</span></div></div>
+                        <div class="col-6 col-md-4"><div class="perm-card" data-perm="suppliers"><i class="fas fa-truck"></i><span>الموردين</span></div></div>
+                        <div class="col-6 col-md-4"><div class="perm-card" data-perm="contractors"><i class="fas fa-hard-hat"></i><span>المتعهدون</span></div></div>
+                        <div class="col-6 col-md-4"><div class="perm-card" data-perm="warehouses"><i class="fas fa-warehouse"></i><span>المخازن والتقارير</span></div></div>
+                    </div>
+                    <div class="mt-3 d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="selectAllPerms()"><i class="fas fa-check-double ms-1"></i> تحديد الكل</button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="clearAllPerms()"><i class="fas fa-times ms-1"></i> إلغاء الكل</button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="saveUser()"><i class="fas fa-save ms-2"></i> حفظ المستخدم</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ------------------------ البيانات الأساسية ------------------------
+        let materials = [], suppliers = [], contractors = [], housingUnits = [], unitConsumptions = [];
+        let currentEditType = null, currentEditId = null;
+        let currentPurchaseEdit = { materialId: null, purchaseIndex: null };
+        let topMaterialsChart = null;
+
+        const defaultMaterials = [
+            { id: 1, name: "اسمنت", quantity: 500, unit: "كيس", purchaseHistory: [], withdrawHistory: [] },
+            { id: 2, name: "شيش 10 ملم", quantity: 223, unit: "قطعة", purchaseHistory: [], withdrawHistory: [] },
+            { id: 3, name: "شيش 12 ملم", quantity: 36, unit: "طن", purchaseHistory: [], withdrawHistory: [] },
+            { id: 4, name: "نايلون", quantity: 29, unit: "قطعة", purchaseHistory: [], withdrawHistory: [] },
+            { id: 5, name: "سبيسر 2.5 سم بلاستك", quantity: 11, unit: "كيس", purchaseHistory: [], withdrawHistory: [] },
+            { id: 6, name: "سبيسر 5 سم بلاستك", quantity: 11, unit: "كيس", purchaseHistory: [], withdrawHistory: [] },
+            { id: 7, name: "فلانكوت", quantity: 14, unit: "سطل", purchaseHistory: [], withdrawHistory: [] },
+            { id: 8, name: "روله صبغ", quantity: 29, unit: "قطعه", purchaseHistory: [], withdrawHistory: [] },
+            { id: 9, name: "سيم تسليح", quantity: 394, unit: "ربطه", purchaseHistory: [], withdrawHistory: [] },
+            { id: 10, name: "طابوق الشمال 500 قطعه", quantity: 79500, unit: "قطعه", purchaseHistory: [], withdrawHistory: [] },
+            { id: 11, name: "سبيسر 2.5 سم كونكريت", quantity: 36, unit: "كيس", purchaseHistory: [], withdrawHistory: [] },
+            { id: 12, name: "سبيسر 5 سم كونكريت", quantity: 44, unit: "كيس", purchaseHistory: [], withdrawHistory: [] },
+            { id: 13, name: "طابوق سور 400 قطعه", quantity: 14800, unit: "قطعه", purchaseHistory: [], withdrawHistory: [] },
+            { id: 14, name: "فلين", quantity: 2112, unit: "قطعة", purchaseHistory: [], withdrawHistory: [] },
+            { id: 15, name: "حوظ مسبح", quantity: 18, unit: "قطعة", purchaseHistory: [], withdrawHistory: [] },
+            { id: 16, name: "بلوك احمر", quantity: 0, unit: "قطعة", purchaseHistory: [], withdrawHistory: [] }
+        ];
+        
+        const defaultSuppliers = [{ id: 1, name: "ادارة المشروع" }, { id: 2, name: "شركة سند الجنوب" }, { id: 3, name: "شركة مبروكه" }, { id: 4, name: "شركة الحكم" }, { id: 5, name: "القناة التجارية" }];
+        const defaultContractors = [ { id: 201, name: "اكرم رحيم رحيمه" }, { id: 202, name: "عقيل سلمان" }, { id: 203, name: "سجاد شاكر" }, { id: 204, name: "ادارة المشروع" }, { id: 205, name: "علي مهدي شياع" } ];
+
+        function generateDefaultUnits() {
+            if(housingUnits.length > 0) return;
+            const unitsList = ["A2-C18","A3-A11","A4-B24","A6-A10","A6-A18","A5-A11","A3-A15","A2-C15","A6-B5","حديقة A1","A1-C6","A1-C10","A1-C14","A1-C18","A2-C3","A2-C6","A2-C7","A2-C10","A2-C11","A2-C14","A3-A3","A3-A7","A3-A19","A3-A21","A3-A23","A3-A25","A3-A17","A3-B2","A3-B4","A3-B6","A3-B8","A3-B10","A3-B12","A3-B14","A3-B16","A3-B18","A3-B20","A3-B22","A3-B24","A3-B26","A3-B28","A4-B1","A4-B3","A4-B5","A4-B7","A4-B9","A4-B11","A4-B13","A4-B15","A4-B17","A4-B19","A4-B21","A4-B23","A4-B25","A4-B4","A4-B8","A4-B12","A4-B16","A4-B20","A4-B28","A5-B2","A5-B4","A5-B6","A5-B8","A5-B10","A5-B11","A5-B12","A5-B14","A5-B16","A5-B18","A5-B20","A5-B22","A5-A1","A5-A3","A5-A5","A5-A7","A5-A9","A5-A13","A5-A15","A5-A17","A5-A19","A5-A21","A5-A23","A6-B1","A6-B3","A6-B7","A6-B9","A6-B11","A6-B13","A6-B15","A6-B17","A6-B19","A6-B21","A6-B23","A6-A2","A6-A4","A6-A6","A6-A8","A6-A12","A6-A14","A6-A16","A6-A20","A6-A22","A6-A24","A1-C5","نموذج 250","نموذج 300","نموذج 325","A1-C11","A1-C13","A1-C15","A1-C17","A3-A5","A2-C12"];
+            let id = 1;
+            unitsList.forEach(name => { housingUnits.push({ id: id++, name: name, notes: "" }); });
+        }
+
+        function getCurrentDate() { let d = new Date(); return d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0'); }
+        function convertToStandardDate(dateStr) { if (!dateStr) return getCurrentDate(); let parts = dateStr.split('-'); if (parts.length === 3) return parts[0] + '/' + parts[1] + '/' + parts[2]; return getCurrentDate(); }
+        function convertToDateObject(dateStr) { if (!dateStr) return null; if (dateStr.includes('/')) { let parts = dateStr.split('/'); if (parts.length === 3) return new Date(parts[0], parts[1]-1, parts[2]); } else { let parts = dateStr.split('-'); if (parts.length === 3) return new Date(parts[0], parts[1]-1, parts[2]); } return null; }
+        function nextId(arr) { return arr.length ? Math.max(...arr.map(i=>i.id)) + 1 : 1; }
+        
+        function getMaterialQuantityAtDate(material, targetDate) {
+            let totalPurchased = 0, totalWithdrawn = 0;
+            let targetDateObj = convertToDateObject(targetDate);
+            for(let p of (material.purchaseHistory || [])) {
+                let pDateObj = convertToDateObject(p.date);
+                if(pDateObj && pDateObj <= targetDateObj) totalPurchased += p.qty;
+            }
+            for(let w of (material.withdrawHistory || [])) {
+                let wDateObj = convertToDateObject(w.date);
+                if(wDateObj && wDateObj <= targetDateObj) totalWithdrawn += w.qty;
+            }
+            let totalAllPurchases = (material.purchaseHistory || []).reduce((s,p)=>s+p.qty,0);
+            let totalAllWithdrawals = (material.withdrawHistory || []).reduce((s,w)=>s+w.qty,0);
+            let initialQuantity = material.quantity + totalAllWithdrawals - totalAllPurchases;
+            return initialQuantity + totalPurchased - totalWithdrawn;
+        }
+
+        function migrateUnitConsumptions() {
+            let updated = false;
+            for(let i = 0; i < unitConsumptions.length; i++) {
+                const item = unitConsumptions[i];
+                if(!item.contractorName) {
+                    const material = materials.find(m => m.id === item.materialId);
+                    if(material && material.withdrawHistory) {
+                        const withdrawRecord = material.withdrawHistory.find(w => w.date === item.date && w.qty === item.qty && w.location === item.unitName);
+                        if(withdrawRecord && withdrawRecord.contractorName) { item.contractorName = withdrawRecord.contractorName; updated = true; }
+                    }
+                    if(!item.contractorName) { item.contractorName = "غير محدد"; updated = true; }
+                }
+            }
+            if(updated) saveAll();
+        }
+
+        function loadData() {
+            materials = JSON.parse(localStorage.getItem('warehouse_materials') || '[]');
+            suppliers = JSON.parse(localStorage.getItem('warehouse_suppliers') || '[]');
+            contractors = JSON.parse(localStorage.getItem('warehouse_contractors') || '[]');
+            housingUnits = JSON.parse(localStorage.getItem('housing_units') || '[]');
+            unitConsumptions = JSON.parse(localStorage.getItem('unit_consumptions') || '[]');
+            
+            if(materials.length === 0) {
+                materials = JSON.parse(JSON.stringify(defaultMaterials));
+                materials.forEach(m => {
+                    if(m.id === 1) {
+                        m.purchaseHistory.push({ supplierName: "شركة سند الجنوب", qty: 200, date: "2026/05/01", invoiceNo: "INV-001", truckNo: "س ص 1234", driverName: "أحمد علي" });
+                        m.purchaseHistory.push({ supplierName: "شركة مبروكه", qty: 150, date: "2026/05/05", invoiceNo: "INV-002", truckNo: "س ص 5678", driverName: "محمد حسن" });
+                        m.withdrawHistory.push({ contractorName: "سجاد شاكر", qty: 40, location: "A2-C3", date: "2026/05/07" });
+                        m.quantity = 500;
+                    }
+                    if(m.id === 3) {
+                        m.purchaseHistory.push({ supplierName: "شركة الحكم", qty: 10, date: "2026/05/03", invoiceNo: "INV-003", truckNo: "ع ط 9012", driverName: "خالد إبراهيم" });
+                        m.quantity = 36;
+                    }
+                });
+            }
+            if(suppliers.length === 0) suppliers = JSON.parse(JSON.stringify(defaultSuppliers));
+            if(contractors.length === 0) contractors = JSON.parse(JSON.stringify(defaultContractors));
+            generateDefaultUnits();
+            
+            materials.forEach(m => { if(!m.purchaseHistory) m.purchaseHistory = []; if(!m.withdrawHistory) m.withdrawHistory = []; });
+            
+            migrateUnitConsumptions();
+            
+            saveAll(); refreshAllUI(); refreshSelects(); updateDashboard(); updateTopMaterialsChart();
+        }
+
+        function saveAll() {
+            localStorage.setItem('warehouse_materials', JSON.stringify(materials));
+            localStorage.setItem('warehouse_suppliers', JSON.stringify(suppliers));
+            localStorage.setItem('warehouse_contractors', JSON.stringify(contractors));
+            localStorage.setItem('housing_units', JSON.stringify(housingUnits));
+            localStorage.setItem('unit_consumptions', JSON.stringify(unitConsumptions));
+        }
+
+        function refreshAllUI() { refreshMaterialsList(); refreshSuppliersList(); refreshContractorsList(); refreshUnitsList(); updateDashboard(); updateTopMaterialsChart(); }
+
+        function refreshMaterialsList() {
+            const container = document.getElementById('materialsList');
+            if(!container) return;
+            if(materials.length === 0) { container.innerHTML = '<div class="alert alert-info">لا توجد مواد</div>'; return; }
+            let html = '<table class="data-table" id="materialsTable"><thead><tr><th>#</th><th>المادة</th><th>الكمية</th><th>الوحدة</th><th>إجراءات</th></tr></thead><tbody>';
+            materials.forEach((m,i) => { html += `<tr><td class="serial-number">${i+1}</td><td style="text-align:right;"><strong>${m.name}</strong></td><td style="text-align:center;">${m.quantity}</td><td style="text-align:center;">${m.unit}</td><td class="action-buttons"><button class="btn btn-sm btn-edit" onclick="editMaterial(${m.id})"><i class="fas fa-edit"></i> تعديل</button> <button class="btn btn-sm btn-danger-sm" onclick="deleteMaterial(${m.id})"><i class="fas fa-trash"></i> حذف</button></td></tr>`; });
+            html += '</tbody></table>'; container.innerHTML = html;
+        }
+
+        function refreshSuppliersList() {
+            const container = document.getElementById('suppliersList');
+            if(!container) return;
+            if(suppliers.length === 0) { container.innerHTML = '<div class="alert alert-info">لا يوجد موردون</div>'; return; }
+            let html = '<table class="data-table" id="suppliersTable"><thead><tr><th>#</th><th>المورد</th><th>إجراءات</th></tr></thead><tbody>';
+            suppliers.forEach((s,i) => { html += `<tr><td class="serial-number">${i+1}</td><td style="text-align:right;"><i class="fas fa-truck"></i> <strong>${s.name}</strong></td><td class="action-buttons"><button class="btn btn-sm btn-edit" onclick="editSupplier(${s.id})"><i class="fas fa-edit"></i> تعديل</button> <button class="btn btn-sm btn-danger-sm" onclick="deleteSupplier(${s.id})"><i class="fas fa-trash"></i> حذف</button></td></tr>`; });
+            html += '</tbody></table>'; container.innerHTML = html;
+        }
+
+        function refreshContractorsList() {
+            const container = document.getElementById('contractorsList');
+            if(!container) return;
+            if(contractors.length === 0) { container.innerHTML = '<div class="alert alert-info">لا يوجد متعهدون</div>'; return; }
+            let html = '<table class="data-table" id="contractorsTable"><thead><tr><th>#</th><th>المتعهد</th><th>إجراءات</th></tr></thead><tbody>';
+            contractors.forEach((c,i) => { html += `<tr><td class="serial-number">${i+1}</td><td style="text-align:right;"><i class="fas fa-hard-hat"></i> <strong>${c.name}</strong></td><td class="action-buttons"><button class="btn btn-sm btn-edit" onclick="editContractor(${c.id})"><i class="fas fa-edit"></i> تعديل</button> <button class="btn btn-sm btn-danger-sm" onclick="deleteContractor(${c.id})"><i class="fas fa-trash"></i> حذف</button></td></tr>`; });
+            html += '</tbody><table>'; container.innerHTML = html;
+        }
+
+        function refreshUnitsList() {
+            const container = document.getElementById('unitsList');
+            if(!container) return;
+            if(housingUnits.length === 0) { container.innerHTML = '<div class="alert alert-info">لا توجد وحدات</div>'; return; }
+            let html = '<table class="data-table" id="unitsTable"><thead><tr><th>#</th><th>الوحدة</th><th>ملاحظات</th><th>إجراءات</th></tr></thead><tbody>';
+            housingUnits.forEach((u,i) => { html += `<tr><td class="serial-number">${i+1}</td><td style="text-align:right;"><i class="fas fa-building"></i> <strong>${u.name}</strong></td><td style="text-align:right;">${u.notes || ''}</td><td class="action-buttons"><button class="btn btn-sm btn-edit" onclick="editUnit(${u.id})"><i class="fas fa-edit"></i> تعديل</button> <button class="btn btn-sm btn-danger-sm" onclick="deleteUnit(${u.id})"><i class="fas fa-trash"></i> حذف</button></td></tr>`; });
+            html += '</tbody></table>'; container.innerHTML = html;
+        }
+
+        function refreshSelects() {
+            const purchaseMaterial = document.getElementById('purchaseMaterialSelect');
+            if(purchaseMaterial) purchaseMaterial.innerHTML = '<option value="">-- اختر --</option>' + materials.map(m => `<option value="${m.id}">${m.name} (${m.unit})</option>`).join('');
+            const withdrawMaterial = document.getElementById('withdrawMaterialSelect');
+            if(withdrawMaterial) withdrawMaterial.innerHTML = '<option value="">-- اختر مادة --</option>' + materials.map(m => `<option value="${m.id}">${m.name} - المتوفر: ${m.quantity} ${m.unit}</option>`).join('');
+            const purchaseSupplier = document.getElementById('purchaseSupplierSelect');
+            if(purchaseSupplier) purchaseSupplier.innerHTML = '<option value="">-- اختر مورد --</option>' + suppliers.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+            const withdrawContractor = document.getElementById('withdrawContractorSelect');
+            if(withdrawContractor) withdrawContractor.innerHTML = '<option value="">-- اختر متعهد --</option>' + contractors.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            const materialLocation = document.getElementById('materialLocationSelect');
+            if(materialLocation) materialLocation.innerHTML = '<option value="">-- اختر الوحدة --</option>' + housingUnits.map(u => `<option value="${u.id}">${u.name} ${u.notes ? `- ${u.notes.substring(0,30)}` : ''}</option>`).join('');
+            const unitFilter = document.getElementById('unitFilterSelect');
+            if(unitFilter) unitFilter.innerHTML = '<option value="">-- جميع الوحدات --</option>' + housingUnits.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+            const materialFilter = document.getElementById('materialFilterSelect');
+            if(materialFilter) materialFilter.innerHTML = '<option value="">-- جميع المواد --</option>' + materials.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+            const dailyContractor = document.getElementById('dailyContractorFilter');
+            if(dailyContractor) dailyContractor.innerHTML = '<option value="">-- جميع المتعهدين --</option>' + contractors.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+            const inventoryMaterial = document.getElementById('inventoryMaterialFilter');
+            if(inventoryMaterial) inventoryMaterial.innerHTML = '<option value="">-- جميع المواد --</option>' + materials.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+            const purchaseReportSupplier = document.getElementById('purchaseReportSupplier');
+            if(purchaseReportSupplier) purchaseReportSupplier.innerHTML = '<option value="">-- جميع الموردين --</option>' + suppliers.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+            const purchaseReportMaterial = document.getElementById('purchaseReportMaterial');
+            if(purchaseReportMaterial) purchaseReportMaterial.innerHTML = '<option value="">-- جميع المواد --</option>' + materials.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+            const withdrawReportContractor = document.getElementById('withdrawReportContractor');
+            if(withdrawReportContractor) withdrawReportContractor.innerHTML = '<option value="">-- جميع المتعهدين --</option>' + contractors.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+            const withdrawReportMaterial = document.getElementById('withdrawReportMaterial');
+            if(withdrawReportMaterial) withdrawReportMaterial.innerHTML = '<option value="">-- جميع المواد --</option>' + materials.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+        }
+
+        function updateDashboard() {
+            document.getElementById('totalMaterials').innerText = materials.length;
+            document.getElementById('totalUnits').innerText = housingUnits.length;
+            document.getElementById('totalSuppliers').innerText = suppliers.length;
+            document.getElementById('totalContractors').innerText = contractors.length;
+            let purchasesCount = 0, withdrawalsCount = 0;
+            materials.forEach(m => { purchasesCount += m.purchaseHistory.length; withdrawalsCount += m.withdrawHistory.length; });
+            document.getElementById('totalPurchasesCount').innerText = purchasesCount;
+            document.getElementById('totalWithdrawalsCount').innerText = withdrawalsCount;
+            document.getElementById('totalInventoryValue').innerText = materials.length;
+            
+            let purchases = [];
+            materials.forEach(m => { m.purchaseHistory.forEach(p => { purchases.push({ material: m.name, supplier: p.supplierName, qty: p.qty, date: p.date }); }); });
+            purchases.sort((a,b)=>b.date.localeCompare(a.date));
+            const purchasesTbody = document.querySelector('#latestPurchasesTable tbody');
+            if(purchasesTbody) {
+                if(purchases.length === 0) purchasesTbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:30px;">لا توجد مشتريات بعد</td></tr>';
+                else purchasesTbody.innerHTML = purchases.slice(0,5).map(p => `<tr><td class="material-name"><strong>${p.material}</strong></td><td class="supplier-name">${p.supplier}</td><td class="quantity">${p.qty}</td><td class="date">${p.date}</td></tr>`).join('');
+            }
+            
+            let withdrawals = [];
+            materials.forEach(m => { m.withdrawHistory.forEach(w => withdrawals.push({material:m.name, contractor:w.contractorName, qty:w.qty, date:w.date})); });
+            withdrawals.sort((a,b)=>b.date.localeCompare(a.date));
+            const withdrawalsTbody = document.querySelector('#latestWithdrawalsTable tbody');
+            if(withdrawalsTbody) withdrawalsTbody.innerHTML = withdrawals.slice(0,5).map(w=>`<tr><td style="text-align:right;"><strong>${w.material}</strong></td><td style="text-align:center;">${w.contractor}</td><td style="text-align:center;">${w.qty}</td><td style="text-align:center;">${w.date}</td></tr>`).join('');
+        }
+
+        function updateTopMaterialsChart() {
+            const sorted = [...materials].sort((a,b) => b.quantity - a.quantity);
+            const top5 = sorted.slice(0,5);
+            const labels = top5.map(m => m.name.length > 15 ? m.name.slice(0,12)+'...' : m.name);
+            const data = top5.map(m => m.quantity);
+            const ctx = document.getElementById('topMaterialsChart').getContext('2d');
+            if(topMaterialsChart) topMaterialsChart.destroy();
+            topMaterialsChart = new Chart(ctx, { type: 'bar', data: { labels: labels, datasets: [{ label: 'الكمية المتوفرة', data: data, backgroundColor: '#f96332', borderRadius: 8 }] }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } } });
+        }
+
+        // دوال التعديل الأساسية
+        window.editMaterial = function(id) { const m = materials.find(x => x.id === id); if(!m) return; currentEditType='material'; currentEditId=id; openModal('تعديل المادة', `<div class="mb-3"><label class="form-label">اسم المادة</label><input type="text" id="edit_name" class="form-control" value="${m.name.replace(/"/g, '&quot;')}"></div><div class="mb-3"><label class="form-label">الوحدة</label><input type="text" id="edit_unit" class="form-control" value="${m.unit.replace(/"/g, '&quot;')}"></div><div class="mb-3"><label class="form-label">الكمية</label><input type="number" id="edit_qty" class="form-control" value="${m.quantity}" step="1"></div>`); };
+        window.editSupplier = function(id) { const s = suppliers.find(x => x.id === id); if(!s) return; currentEditType='supplier'; currentEditId=id; openModal('تعديل المورد', `<div class="mb-3"><label class="form-label">اسم المورد</label><input type="text" id="edit_name" class="form-control" value="${s.name.replace(/"/g, '&quot;')}"></div>`); };
+        window.editContractor = function(id) { const c = contractors.find(x => x.id === id); if(!c) return; currentEditType='contractor'; currentEditId=id; openModal('تعديل المتعهد', `<div class="mb-3"><label class="form-label">اسم المتعهد</label><input type="text" id="edit_name" class="form-control" value="${c.name.replace(/"/g, '&quot;')}"></div>`); };
+        window.editUnit = function(id) { const u = housingUnits.find(x => x.id === id); if(!u) return; currentEditType='unit'; currentEditId=id; openModal('تعديل الوحدة', `<div class="mb-3"><label class="form-label">اسم الوحدة</label><input type="text" id="edit_name" class="form-control" value="${u.name.replace(/"/g, '&quot;')}"></div><div class="mb-3"><label class="form-label">ملاحظات</label><textarea id="edit_notes" class="form-control" rows="3">${(u.notes || '').replace(/"/g, '&quot;')}</textarea></div>`); };
+        window.deleteMaterial = function(id) { if(confirm("حذف المادة؟")) { materials = materials.filter(m => m.id !== id); saveAll(); refreshAllUI(); refreshSelects(); } };
+        window.deleteSupplier = function(id) { if(confirm("حذف المورد؟")) { suppliers = suppliers.filter(s => s.id !== id); saveAll(); refreshAllUI(); refreshSelects(); } };
+        window.deleteContractor = function(id) { if(confirm("حذف المتعهد؟")) { contractors = contractors.filter(c => c.id !== id); saveAll(); refreshAllUI(); refreshSelects(); } };
+        window.deleteUnit = function(id) { if(confirm("حذف الوحدة؟")) { housingUnits = housingUnits.filter(u => u.id !== id); saveAll(); refreshAllUI(); refreshSelects(); } };
+        
+        window.printTable = function(tableId) { const printContent = document.getElementById(tableId); if(!printContent) return; const printWindow = window.open('', '_blank'); const currentDate = getCurrentDate(); printWindow.document.write(`<!DOCTYPE html><html dir="rtl"><head><title>طباعة</title><meta charset="UTF-8"><style>body{padding:30px 20px;font-family:'Tahoma','Arial',sans-serif;}.print-header{text-align:center;margin-bottom:30px;border-bottom:2px solid #f96332;padding-bottom:15px;}.print-header h1{font-size:24px;color:#f96332;margin:0;}table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;}th,td{border:1px solid #ddd;padding:10px 8px;text-align:center;}th{background:#f96332;color:white;}.print-hide-btn,.action-icons{display:none !important;}</style></head><body><div class="print-header"><h1>مجمع الجارح السكني</h1><p>تاريخ الطباعة: ${currentDate}</p></div>${printContent.outerHTML}</body></html>`); printWindow.document.close(); printWindow.print(); };
+        
+        function openModal(title, bodyHtml) { document.getElementById('modalTitle').innerHTML = title; document.getElementById('modalBody').innerHTML = bodyHtml; new bootstrap.Modal(document.getElementById('editModal')).show(); }
+        
+        document.getElementById('saveEditBtn')?.addEventListener('click', () => {
+            if(currentEditType === 'material') { const m = materials.find(x => x.id === currentEditId); if(m) { m.name = document.getElementById('edit_name')?.value.trim() || m.name; m.unit = document.getElementById('edit_unit')?.value.trim() || m.unit; let newQty = parseFloat(document.getElementById('edit_qty')?.value); if(!isNaN(newQty) && newQty >= 0) m.quantity = newQty; saveAll(); refreshAllUI(); refreshSelects(); alert('تم التعديل'); } }
+            else if(currentEditType === 'supplier') { const s = suppliers.find(x => x.id === currentEditId); if(s) { s.name = document.getElementById('edit_name')?.value.trim() || s.name; saveAll(); refreshAllUI(); refreshSelects(); alert('تم التعديل'); } }
+            else if(currentEditType === 'contractor') { const c = contractors.find(x => x.id === currentEditId); if(c) { c.name = document.getElementById('edit_name')?.value.trim() || c.name; saveAll(); refreshAllUI(); refreshSelects(); alert('تم التعديل'); } }
+            else if(currentEditType === 'unit') { const u = housingUnits.find(x => x.id === currentEditId); if(u) { u.name = document.getElementById('edit_name')?.value.trim() || u.name; u.notes = document.getElementById('edit_notes')?.value.trim() || ''; saveAll(); refreshAllUI(); refreshSelects(); alert('تم التعديل'); } }
+            const modal = bootstrap.Modal.getInstance(document.getElementById('editModal')); if(modal) modal.hide(); currentEditType = null; currentEditId = null;
+        });
+
+        // أزرار الإضافة
+        document.getElementById('addMaterialBtn')?.addEventListener('click',()=>{ let name=document.getElementById('materialName').value.trim(); if(!name) return alert("يرجى إدخال اسم المادة"); materials.push({id:nextId(materials), name, quantity:parseInt(document.getElementById('materialQty').value)||0, unit:document.getElementById('materialUnit').value.trim()||"قطعة", purchaseHistory:[], withdrawHistory:[]}); saveAll(); refreshAllUI(); refreshSelects(); document.getElementById('materialName').value=''; document.getElementById('materialQty').value='0'; alert('✅ تم الإضافة'); });
+        document.getElementById('addSupplierBtn')?.addEventListener('click',()=>{ let name=document.getElementById('supplierName').value.trim(); if(!name) return alert("يرجى إدخال اسم المورد"); suppliers.push({id:nextId(suppliers), name}); saveAll(); refreshAllUI(); refreshSelects(); document.getElementById('supplierName').value=''; alert('✅ تم الإضافة'); });
+        document.getElementById('addContractorBtn')?.addEventListener('click',()=>{ let name=document.getElementById('contractorName').value.trim(); if(!name) return alert("يرجى إدخال اسم المتعهد"); contractors.push({id:nextId(contractors), name}); saveAll(); refreshAllUI(); refreshSelects(); document.getElementById('contractorName').value=''; alert('✅ تم الإضافة'); });
+        document.getElementById('addUnitBtn')?.addEventListener('click',()=>{ let name=document.getElementById('unitName').value.trim(); if(!name) return alert("يرجى إدخال اسم الوحدة"); housingUnits.push({id:nextId(housingUnits), name, notes:document.getElementById('unitNotes').value.trim()}); saveAll(); refreshAllUI(); refreshSelects(); document.getElementById('unitName').value=''; document.getElementById('unitNotes').value=''; alert('✅ تم الإضافة'); });
+        document.getElementById('recordPurchaseBtn')?.addEventListener('click',()=>{ let mid=parseInt(document.getElementById('purchaseMaterialSelect').value); let sid=parseInt(document.getElementById('purchaseSupplierSelect').value); let qty=parseInt(document.getElementById('purchaseQty').value); if(!mid||!sid||qty<=0) return alert("بيانات غير صحيحة"); let m = materials.find(m=>m.id===mid); let s = suppliers.find(s=>s.id===sid); if(!m||!s) return; let date = document.getElementById('purchaseDate').value?convertToStandardDate(document.getElementById('purchaseDate').value):getCurrentDate(); m.quantity += qty; m.purchaseHistory.push({supplierName:s.name, qty, date, invoiceNo:document.getElementById('purchaseInvoiceNo').value.trim()||"غير محدد", truckNo:document.getElementById('truckNumber').value.trim()||"غير محدد", driverName:document.getElementById('driverName').value.trim()||"غير محدد"}); saveAll(); refreshAllUI(); refreshSelects(); alert("✅ تم تسجيل الشراء"); updateDashboard(); updateTopMaterialsChart(); });
+        document.getElementById('recordWithdrawBtn')?.addEventListener('click',()=>{ let mid=parseInt(document.getElementById('withdrawMaterialSelect').value); let cid=parseInt(document.getElementById('withdrawContractorSelect').value); let qty=parseInt(document.getElementById('withdrawQty').value); let uid=document.getElementById('materialLocationSelect').value; if(!mid||!cid||qty<=0||!uid) return alert("بيانات غير صحيحة"); let m = materials.find(m=>m.id===mid); let c = contractors.find(c=>c.id===cid); let u = housingUnits.find(u=>u.id==uid); if(!m||!c||!u) return; if(m.quantity<qty) return alert(`⚠️ الكمية غير كافية - المتوفر: ${m.quantity} ${m.unit}`); let date = document.getElementById('withdrawDate').value?convertToStandardDate(document.getElementById('withdrawDate').value):getCurrentDate(); m.quantity -= qty; m.withdrawHistory.push({contractorName:c.name, qty, location:u.name, date}); unitConsumptions.push({id:nextId(unitConsumptions), unitId:u.id, unitName:u.name, materialId:m.id, materialName:m.name, materialUnit:m.unit, qty, date, contractorName: c.name}); saveAll(); refreshAllUI(); refreshSelects(); alert("✅ تم تسجيل السحب"); updateDashboard(); updateTopMaterialsChart(); if(document.getElementById('report-unit-panel').classList.contains('active')) showUnitConsumptionReport(); });
+        document.getElementById('exportDataBtn')?.addEventListener('click',()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify({materials,suppliers,contractors,housingUnits,unitConsumptions})],{type:'application/json'})); a.download=`backup_${new Date().toISOString().split('T')[0]}.json`; a.click(); alert('✅ تم التصدير'); });
+        document.getElementById('importDataBtn')?.addEventListener('click',()=>{ const inp=document.createElement('input'); inp.type='file'; inp.accept='application/json'; inp.onchange=e=>{ const file=e.target.files[0]; if(!file) return; const reader=new FileReader(); reader.onload=ev=>{ try{ const imported=JSON.parse(ev.target.result); if(imported.materials) materials=imported.materials; if(imported.suppliers) suppliers=imported.suppliers; if(imported.contractors) contractors=imported.contractors; if(imported.housingUnits) housingUnits=imported.housingUnits; if(imported.unitConsumptions) unitConsumptions=imported.unitConsumptions; migrateUnitConsumptions(); saveAll(); refreshAllUI(); refreshSelects(); updateDashboard(); updateTopMaterialsChart(); alert('✅ تم الاستيراد'); } catch(err){ alert('ملف غير صالح'); } }; reader.readAsText(file); }; inp.click(); });
+
+        // دوال التقارير
+        function renderReport(html) { const output = document.getElementById('reportOutput'); if(output) output.innerHTML = html; }
+        function renderPurchaseReport(html) { const output = document.getElementById('purchaseReportOutput'); if(output) output.innerHTML = html; }
+        function renderInventoryReport(html) { const output = document.getElementById('inventoryReportOutput'); if(output) output.innerHTML = html; }
+        function renderDailyReport(html) { const output = document.getElementById('dailyReportOutput'); if(output) output.innerHTML = html; }
+        function renderContractorReport(html) { const output = document.getElementById('contractorReportOutput'); if(output) output.innerHTML = html; }
+        function renderUnitReport(html) { const output = document.getElementById('unitReportOutput'); if(output) output.innerHTML = html; }
+        
+        window.renderEachMaterialReport = function() { 
+            let html='<div class="print-area"><div class="text-center mb-4"><h3>مجمع الجارح السكني</h3><p>📅 تاريخ التقرير: '+getCurrentDate()+'</p></div><div class="table-responsive"><table class="data-table"><thead><tr><th>#</th><th>المادة</th><th>الوحدة</th><th>المتبقي</th><th>إجمالي المشتريات</th><th>إجمالي المسحوب</th></tr></thead><tbody>'; 
+            materials.forEach((m,i)=>{ let totalPurchased = (m.purchaseHistory || []).reduce((s,p)=>s+p.qty,0); let totalWithdrawn = (m.withdrawHistory || []).reduce((s,w)=>s+w.qty,0); html+=`<tr><td class="serial-number">${i+1}</td><td style="text-align:right;"><strong>${m.name}</strong></td><td style="text-align:center;">${m.unit}</td><td style="text-align:center;"><strong class="text-primary">${m.quantity.toLocaleString()}</strong></td><td style="text-align:center;">${totalPurchased.toLocaleString()}</td><td style="text-align:center;">${totalWithdrawn.toLocaleString()}</td></tr>`; }); 
+            html+=`</tbody>}</div><div class="text-center mt-3"><button onclick="window.print()" class="btn btn-primary"><i class="fas fa-print"></i> طباعة</button></div></div>`; renderReport(html); 
+        };
+
+        function showPurchaseReport() {
+            let supplierFilter = document.getElementById('purchaseReportSupplier')?.value, materialFilter = document.getElementById('purchaseReportMaterial')?.value, dateFrom = document.getElementById('purchaseDateFrom')?.value, dateTo = document.getElementById('purchaseDateTo')?.value;
+            let allPurchases = [];
+            for(let mat of materials) { if(materialFilter && mat.name !== materialFilter) continue;
+                for(let idx=0; idx<mat.purchaseHistory.length; idx++) { let p = mat.purchaseHistory[idx]; if(supplierFilter && p.supplierName !== supplierFilter) continue;
+                    let dateObj = convertToDateObject(p.date); if(dateFrom && dateObj < convertToDateObject(dateFrom)) continue; if(dateTo && dateObj > convertToDateObject(dateTo)) continue;
+                    allPurchases.push({ materialId: mat.id, purchaseIndex: idx, materialName: mat.name, materialUnit: mat.unit, supplierName: p.supplierName, qty: p.qty, invoiceNo: p.invoiceNo, date: p.date });
+                }
+            }
+            let fromDateDisplay = dateFrom ? dateFrom.replace(/-/g, '/') : 'بداية السجلات', toDateDisplay = dateTo ? dateTo.replace(/-/g, '/') : 'حتى الآن', supplierDisplay = supplierFilter ? `المورد: ${supplierFilter}` : 'جميع الموردين';
+            let html = `<div class="print-area"><div class="text-center mb-4"><h2 style="color:#f96332;">مجمع الجارح السكني</h2><h4>كشف المشتريات</h4><p><strong>${supplierDisplay}</strong></p><p>📅 الفترة: من ${fromDateDisplay} إلى ${toDateDisplay}</p></div><div class="table-responsive"><table class="data-table" id="purchasesReportTable"><thead><tr><th>#</th><th>المادة</th><th>المورد</th><th>الكمية</th><th>رقم القائمة</th><th>التاريخ</th><th class="print-hide-btn">إجراءات</th></tr></thead><tbody>`;
+            allPurchases.forEach((p,idx)=>{ html += `<tr><td class="serial-number">${idx+1}</td><td style="text-align:right;">${p.materialName} (${p.materialUnit})</td><td style="text-align:right;">${p.supplierName}</td><td style="text-align:center;">${p.qty}</td><td style="text-align:center;">${p.invoiceNo || '-'}</td><td style="text-align:center;">${p.date}</td><td class="print-hide-btn" style="text-align:center;"><div class="action-icons"><i class="fas fa-edit" onclick="editPurchase(${p.materialId}, ${p.purchaseIndex})" style="cursor:pointer; color:#f39c12;" title="تعديل"></i><i class="fas fa-trash-alt" onclick="deletePurchase(${p.materialId}, ${p.purchaseIndex})" style="cursor:pointer; color:#ff3636;" title="حذف"></i></div></td>`; });
+            html += `</tbody>}</div><div class="text-center mt-3"><button onclick="printPurchaseReport()" class="btn btn-primary"><i class="fas fa-print"></i> طباعة</button></div></div>`;
+            renderPurchaseReport(html);
+        }
+
+        window.editPurchase = function(materialId, purchaseIndex) { 
+            let material = materials.find(m => m.id === materialId);
+            if(material && material.purchaseHistory[purchaseIndex]) {
+                let purchase = material.purchaseHistory[purchaseIndex];
+                currentPurchaseEdit = { materialId, purchaseIndex };
+                let modalBody = `<div class="mb-3"><label class="form-label">المادة</label><input type="text" class="form-control" value="${material.name}" disabled></div><div class="mb-3"><label class="form-label">المورد</label><select id="editSupplierName" class="form-select">${suppliers.map(s => `<option value="${s.name}" ${s.name === purchase.supplierName ? 'selected' : ''}>${s.name}</option>`).join('')}</select></div><div class="mb-3"><label class="form-label">الكمية</label><input type="number" id="editQty" class="form-control" value="${purchase.qty}"></div><div class="mb-3"><label class="form-label">رقم القائمة</label><input type="text" id="editInvoiceNo" class="form-control" value="${purchase.invoiceNo || ''}"></div><div class="mb-3"><label class="form-label">رقم السيارة</label><input type="text" id="editTruckNo" class="form-control" value="${purchase.truckNo || ''}"></div><div class="mb-3"><label class="form-label">اسم السائق</label><input type="text" id="editDriverName" class="form-control" value="${purchase.driverName || ''}"></div><div class="mb-3"><label class="form-label">التاريخ</label><input type="date" id="editDate" class="form-control" value="${purchase.date.replace(/\//g, '-')}"></div>`;
+                document.getElementById('editPurchaseModalBody').innerHTML = modalBody;
+                new bootstrap.Modal(document.getElementById('editPurchaseModal')).show();
+            }
+        };
+        
+        document.getElementById('savePurchaseEditBtn')?.addEventListener('click', () => {
+            let material = materials.find(m => m.id === currentPurchaseEdit.materialId);
+            if(material && material.purchaseHistory[currentPurchaseEdit.purchaseIndex]) {
+                let purchase = material.purchaseHistory[currentPurchaseEdit.purchaseIndex];
+                let newQty = parseFloat(document.getElementById('editQty').value);
+                if(isNaN(newQty) || newQty <= 0) { alert("الكمية غير صالحة"); return; }
+                let oldQty = purchase.qty;
+                let qtyDiff = newQty - oldQty;
+                purchase.supplierName = document.getElementById('editSupplierName').value;
+                purchase.qty = newQty;
+                purchase.invoiceNo = document.getElementById('editInvoiceNo').value;
+                purchase.truckNo = document.getElementById('editTruckNo').value;
+                purchase.driverName = document.getElementById('editDriverName').value;
+                purchase.date = convertToStandardDate(document.getElementById('editDate').value);
+                material.quantity += qtyDiff;
+                saveAll(); refreshAllUI(); refreshSelects(); showPurchaseReport();
+                alert("تم تعديل عملية الشراء بنجاح");
+                let modal = bootstrap.Modal.getInstance(document.getElementById('editPurchaseModal'));
+                if(modal) modal.hide();
+            }
+        });
+        
+        window.deletePurchase = function(materialId, purchaseIndex) {
+            if(confirm("هل أنت متأكد من حذف هذه العملية؟")) {
+                let material = materials.find(m => m.id === materialId);
+                if(material && material.purchaseHistory[purchaseIndex]) {
+                    let deletedQty = material.purchaseHistory[purchaseIndex].qty;
+                    material.purchaseHistory.splice(purchaseIndex, 1);
+                    material.quantity -= deletedQty;
+                    saveAll(); refreshAllUI(); refreshSelects(); showPurchaseReport();
+                    alert("تم حذف عملية الشراء بنجاح");
+                }
+            }
+        };
+
+        window.printPurchaseReport = function() { const reportDiv = document.getElementById('purchaseReportOutput'); if(!reportDiv || !reportDiv.innerHTML) { alert("لا يوجد تقرير للطباعة"); return; } let supplierText="", periodText="", tableHtml=""; const supplierMatch = reportDiv.innerHTML.match(/<p><strong>(.*?)<\/strong><\/p>/); if(supplierMatch) supplierText = supplierMatch[1]; const periodMatch = reportDiv.innerHTML.match(/📅 الفترة: من (.*?) إلى (.*?)<\/p>/); if(periodMatch) periodText = `من ${periodMatch[1]} إلى ${periodMatch[2]}`; const tableMatch = reportDiv.innerHTML.match(/<table[^>]*>[\s\S]*?<\/table>/); if(tableMatch) tableHtml = tableMatch[0]; const printWindow = window.open('', '_blank'); printWindow.document.write(`<!DOCTYPE html><html dir="rtl"><head><title>كشف المشتريات</title><meta charset="UTF-8"><style>body{padding:30px 20px;font-family:'Tahoma','Arial',sans-serif;}.print-header{text-align:center;margin-bottom:30px;border-bottom:2px solid #f96332;padding-bottom:15px;}.print-header h1{font-size:24px;color:#f96332;margin:0;}table{width:100%;border-collapse:collapse;margin-top:20px;font-size:13px;}th,td{border:1px solid #ddd;padding:10px 8px;text-align:center;}th{background:#f96332;color:white;}.print-hide-btn,.action-icons{display:none !important;}</style></head><body><div class="print-header"><h1>مجمع الجارح السكني</h1><h3>كشف المشتريات</h3><p><strong>${supplierText}</strong></p><p>📅 الفترة: ${periodText}</p></div>${tableHtml}</body></html>`); printWindow.document.close(); printWindow.print(); };
+        
+        function showWithdrawReport() {
+            let contractorFilter = document.getElementById('withdrawReportContractor')?.value, materialFilter = document.getElementById('withdrawReportMaterial')?.value, dateFrom = document.getElementById('withdrawDateFrom')?.value, dateTo = document.getElementById('withdrawDateTo')?.value;
+            let allWithdrawals = [];
+            for(let mat of materials) { if(materialFilter && mat.name !== materialFilter) continue;
+                for(let idx=0; idx<mat.withdrawHistory.length; idx++) { let w = mat.withdrawHistory[idx]; if(contractorFilter && w.contractorName !== contractorFilter) continue;
+                    let dateObj = convertToDateObject(w.date); if(dateFrom && dateObj < convertToDateObject(dateFrom)) continue; if(dateTo && dateObj > convertToDateObject(dateTo)) continue;
+                    allWithdrawals.push({ materialId: mat.id, withdrawIndex: idx, materialName: mat.name, materialUnit: mat.unit, contractorName: w.contractorName, qty: w.qty, location: w.location, date: w.date });
+                }
+            }
+            let fromDateDisplay = dateFrom ? dateFrom.replace(/-/g, '/') : 'بداية السجلات', toDateDisplay = dateTo ? dateTo.replace(/-/g, '/') : 'حتى الآن', contractorDisplay = contractorFilter ? `المتعهد: ${contractorFilter}` : 'جميع المتعهدين', materialDisplay = materialFilter ? `المادة: ${materialFilter}` : 'جميع المواد';
+            let html = `<div class="print-area"><div class="text-center mb-4"><h2 style="color:#f96332;">مجمع الجارح السكني</h2><h4>كشف المتعهدين (سحوبات المواد)</h4><p><strong>👷 ${contractorDisplay}</strong></p><p><strong>📦 ${materialDisplay}</strong></p><p>📅 الفترة: من ${fromDateDisplay} إلى ${toDateDisplay}</p></div><div class="table-responsive"><table class="data-table" id="contractorWithdrawalsTable"><thead><tr><th>#</th><th>المادة</th><th>المتعهد</th><th>الكمية</th><th>مكان الصرف</th><th>التاريخ</th><th class="print-hide-btn">إجراءات</th></tr></thead><tbody>`;
+            allWithdrawals.forEach((w,idx)=>{ html += `<tr><td class="serial-number">${idx+1}</td><td style="text-align:right;">${w.materialName} (${w.materialUnit})</td><td style="text-align:center;">👷 ${w.contractorName}</td><td style="text-align:center;">${w.qty}</td><td style="text-align:right;">${w.location}</td><td style="text-align:center;">${w.date}</td><td class="print-hide-btn" style="text-align:center;"><div class="action-icons"><i class="fas fa-edit" onclick="editWithdraw(${w.materialId}, ${w.withdrawIndex})" style="cursor:pointer; color:#f39c12;" title="تعديل"></i><i class="fas fa-trash-alt" onclick="deleteWithdraw(${w.materialId}, ${w.withdrawIndex})" style="cursor:pointer; color:#ff3636;" title="حذف"></i></div></td>`; });
+            html += `</tbody>}</div><div class="text-center mt-3"><button onclick="printWithdrawReportCustom()" class="btn btn-primary"><i class="fas fa-print"></i> طباعة</button></div></div>`;
+            renderContractorReport(html);
+        }
+        
+        window.editWithdraw = function(materialId, withdrawIndex) {
+            let material = materials.find(m => m.id === materialId);
+            if(material && material.withdrawHistory[withdrawIndex]) {
+                let withdraw = material.withdrawHistory[withdrawIndex];
+                let newQty = prompt("تعديل الكمية:", withdraw.qty);
+                if(newQty && !isNaN(parseFloat(newQty)) && parseFloat(newQty) > 0) {
+                    let oldQty = withdraw.qty;
+                    let qtyDiff = oldQty - parseFloat(newQty);
+                    withdraw.qty = parseFloat(newQty);
+                    material.quantity += qtyDiff;
+                    saveAll(); refreshAllUI(); refreshSelects(); showWithdrawReport();
+                    alert("تم تعديل عملية السحب بنجاح");
+                } else if(newQty !== null) alert("الكمية غير صالحة");
+            }
+        };
+        
+        window.deleteWithdraw = function(materialId, withdrawIndex) {
+            if(confirm("هل أنت متأكد من حذف عملية السحب هذه؟")) {
+                let material = materials.find(m => m.id === materialId);
+                if(material && material.withdrawHistory[withdrawIndex]) {
+                    let deletedQty = material.withdrawHistory[withdrawIndex].qty;
+                    let withdrawRecord = material.withdrawHistory[withdrawIndex];
+                    material.withdrawHistory.splice(withdrawIndex, 1);
+                    material.quantity += deletedQty;
+                    let consumptionIndex = unitConsumptions.findIndex(c => c.materialId === materialId && c.qty === deletedQty && c.date === withdrawRecord.date && c.unitName === withdrawRecord.location);
+                    if(consumptionIndex !== -1) unitConsumptions.splice(consumptionIndex, 1);
+                    saveAll(); refreshAllUI(); refreshSelects(); showWithdrawReport();
+                    alert("تم حذف عملية السحب بنجاح");
+                }
+            }
+        };
+
+        window.printWithdrawReportCustom = function() { const reportDiv = document.getElementById('contractorReportOutput'); if(!reportDiv || !reportDiv.innerHTML) { alert("لا يوجد تقرير للطباعة"); return; } let contractorText="", materialText="", periodText="", tableHtml=""; const contractorMatch = reportDiv.innerHTML.match(/<p><strong>👷 (.*?)<\/strong><\/p>/); if(contractorMatch) contractorText = contractorMatch[1]; const materialMatch = reportDiv.innerHTML.match(/<p><strong>📦 (.*?)<\/strong><\/p>/); if(materialMatch) materialText = materialMatch[1]; const periodMatch = reportDiv.innerHTML.match(/📅 الفترة: من (.*?) إلى (.*?)<\/p>/); if(periodMatch) periodText = `من ${periodMatch[1]} إلى ${periodMatch[2]}`; const tableMatch = reportDiv.innerHTML.match(/<table[^>]*>[\s\S]*?<\/table>/); if(tableMatch) tableHtml = tableMatch[0]; const printWindow = window.open('', '_blank'); printWindow.document.write(`<!DOCTYPE html><html dir="rtl"><head><title>كشف المتعهدين</title><meta charset="UTF-8"><style>body{padding:30px 20px;font-family:'Tahoma','Arial',sans-serif;}.print-header{text-align:center;margin-bottom:30px;border-bottom:2px solid #f96332;padding-bottom:15px;}.print-header h1{font-size:24px;color:#f96332;margin:0;}table{width:100%;border-collapse:collapse;margin-top:20px;font-size:13px;}th,td{border:1px solid #ddd;padding:10px 8px;text-align:center;}th{background:#f96332;color:white;}.print-hide-btn,.action-icons{display:none !important;}</style></head><body><div class="print-header"><h1>مجمع الجارح السكني</h1><h3>كشف المتعهدين (سحوبات المواد)</h3><p><strong>👷 ${contractorText}</strong></p><p><strong>📦 ${materialText}</strong></p><p>📅 الفترة: ${periodText}</p></div>${tableHtml}</body></html>`); printWindow.document.close(); printWindow.print(); };
+        
+        function showInventoryReport() {
+            let filter = document.getElementById('inventoryMaterialFilter')?.value, selectedDate = document.getElementById('inventoryDate')?.value, displayDate = selectedDate ? selectedDate.replace(/-/g, '/') : getCurrentDate();
+            let filtered = filter ? materials.filter(m => m.name === filter) : materials;
+            let html = `<div class="print-area"><div class="text-center mb-4"><h2 style="color:#f96332;">مجمع الجارح السكني</h2><h4>المخزون الحالي</h4><p>📅 تاريخ التقرير: ${displayDate}</p>${filter ? `<p>📦 المادة: <strong>${filter}</strong></p>` : ''}</div><div class="table-responsive"><table class="data-table" id="inventoryReportTable" style="width:100%; border-collapse:collapse;"><thead><tr><th style="padding:12px;">#</th><th style="padding:12px;">المادة</th><th style="padding:12px;">الكمية المتبقية حتى ${displayDate}</th><th style="padding:12px;">الوحدة</th><th style="padding:12px;">إجمالي المشتريات قبل التاريخ</th><th style="padding:12px;">إجمالي السحوبات قبل التاريخ</th></tr></thead><tbody>`;
+            if(filtered.length === 0) html += `<td><td colspan="6" style="text-align:center; padding:40px;">⚠️ لا توجد مواد مطابقة للبحث</td></tr>`;
+            else filtered.forEach((m, i) => { let qtyAtDate = getMaterialQuantityAtDate(m, displayDate); let targetDateObj = convertToDateObject(displayDate); let purchasesBefore = 0, withdrawalsBefore = 0; for(let p of m.purchaseHistory) if(convertToDateObject(p.date) <= targetDateObj) purchasesBefore += p.qty; for(let w of m.withdrawHistory) if(convertToDateObject(w.date) <= targetDateObj) withdrawalsBefore += w.qty; html += `<tr><td style="padding:12px;">${i+1}</td><td style="text-align:right;"><strong>${m.name}</strong></td><td style="text-align:center;"><span class="badge bg-primary p-2" style="font-size:14px;">${qtyAtDate.toLocaleString()}</span></td><td style="text-align:center;">${m.unit}</td><td style="text-align:center;">${purchasesBefore.toLocaleString()}</td><td style="text-align:center;">${withdrawalsBefore.toLocaleString()}</td>`; });
+            html += `</tbody></table></div><div class="text-center mt-3"><button onclick="printInventoryReportCustom()" class="btn btn-primary"><i class="fas fa-print"></i> طباعة</button></div><div class="inventory-note text-center mt-3">💡 ملاحظة: يتم عرض الكمية المتبقية من كل مادة بناءً على المشتريات والسحوبات المسجلة قبل التاريخ المحدد</div></div>`;
+            renderInventoryReport(html);
+        }
+        
+        window.printInventoryReportCustom = function() { const reportDiv = document.getElementById('inventoryReportOutput'); if(!reportDiv || !reportDiv.innerHTML) { alert("لا يوجد تقرير للطباعة"); return; } let dateText="", materialFilterText="", tableData=[]; const dateMatch = reportDiv.innerHTML.match(/<p>📅 تاريخ التقرير: (.*?)<\/p>/); if(dateMatch) dateText = dateMatch[1]; const materialMatch = reportDiv.innerHTML.match(/<p>📦 المادة: <strong>(.*?)<\/strong><\/p>/); if(materialMatch) materialFilterText = materialMatch[1]; const originalTable = reportDiv.querySelector('#inventoryReportTable'); if(originalTable) { const rows = originalTable.querySelectorAll('tbody tr'); rows.forEach(row => { const cells = row.querySelectorAll('td'); if(cells.length >= 4) { tableData.push({ number: cells[0]?.innerText || '', material: cells[1]?.innerHTML || '', quantity: cells[2]?.innerText || '', unit: cells[3]?.innerText || '' }); } }); } let printHtml = `<!DOCTYPE html><html dir="rtl"><head><title>المخزون الحالي</title><meta charset="UTF-8"><style>body{padding:40px 30px;font-family:'Tahoma','Arial',sans-serif;background:white;}.print-header{text-align:center;margin-bottom:35px;padding-bottom:20px;}.print-header h1{font-size:26px;color:#f96332;margin:0 0 10px 0;}.print-header h3{font-size:20px;color:#333;margin:10px 0 5px;font-weight:600;}table{width:100%;border-collapse:collapse;margin-top:25px;font-size:14px;direction:rtl;}th{background:#f96332;color:white;padding:14px 12px;text-align:center;font-weight:600;border:1px solid #e05a2a;}td{border:1px solid #ddd;padding:12px 10px;text-align:center;}td:first-child{text-align:center;}td:nth-child(2){text-align:right;font-weight:500;}tr:nth-child(even){background-color:#f9f9f9;}.print-footer{margin-top:30px;text-align:center;font-size:12px;color:#888;border-top:1px solid #eee;padding-top:15px;}</style></head><body><div class="print-header"><h1>مجمع الجارح السكني</h1><h3>المخزون الحالي</h3><p>📅 تاريخ التقرير: ${dateText}</p>${materialFilterText ? `<p>📦 المادة: <strong>${materialFilterText}</strong></p>` : ''}</div><table><thead><tr><th style="width:10%">#</th><th style="width:50%">المادة</th><th style="width:20%">الكمية</th><th style="width:20%">الوحدة</th></tr></thead><tbody>`;
+            if(tableData.length===0) printHtml += `<tr><td colspan="4" style="text-align:center; padding:40px;">⚠️ لا توجد بيانات متاحة</td></tr>`;
+            else tableData.forEach(item => { printHtml += `<tr><td>${item.number}</td><td style="text-align:right;"><strong>${item.material.replace(/<[^>]*>/g, '')}</strong></td><td style="text-align:center;">${item.quantity}</td><td style="text-align:center;">${item.unit}</td></tr>`; });
+            printHtml += `</tbody></table><div class="print-footer">تم إنشاء هذا التقرير بواسطة نظام إدارة مخزن مجمع الجارح السكني</div></body></html>`;
+            const printWindow = window.open('', '_blank'); printWindow.document.write(printHtml); printWindow.document.close(); printWindow.print();
+        };
+        
+        function showDailyReport() {
+            let selectedDate = document.getElementById('dailyDate')?.value, contractor = document.getElementById('dailyContractorFilter')?.value;
+            if(!selectedDate) { alert("اختر التاريخ"); return; }
+            let formatted = selectedDate.replace(/-/g, '/'); let withdrawals = [];
+            for(let mat of materials) { for(let w of (mat.withdrawHistory || [])) { if(w.date === formatted && (!contractor || w.contractorName === contractor)) { const unit = housingUnits.find(u => u.name === w.location); const unitNotes = unit ? unit.notes : ''; withdrawals.push({ ...w, materialName: mat.name, materialUnit: mat.unit, unitNotes }); } } }
+            let html = `<div class="print-area"><div class="text-center mb-4"><h2 style="color:#f96332;">مجمع الجارح السكني</h2><h4>التقرير اليومي</h4><p>📅 تاريخ الصرف: <strong class="text-primary">${formatted}</strong></p>${contractor ? `<p>👷 المتعهد: <strong>${contractor}</strong></p>` : ''}</div>`;
+            if(withdrawals.length === 0) html += `<div class="alert alert-warning">⚠️ لا توجد سحوبات في هذا التاريخ</div>`;
+            else { html += `<div class="table-responsive"><table class="data-table" id="dailyReportTable"><thead><tr><th>#</th><th>المادة</th><th>الكمية</th><th>مكان الصرف</th><th>ملاحظات الوحدة</th><th>المتعهد</th></tr></thead><tbody>`;
+                withdrawals.forEach((w,idx)=>{ html += `<tr><td style="padding:12px;">${idx+1}</td><td style="text-align:right;"><strong>${w.materialName}</strong><br><span style="font-size:11px;">(${w.materialUnit})</span></td><td style="text-align:center;">${w.qty} ${w.materialUnit}</td><td style="text-align:right;">${w.location}</td><td style="text-align:right;">${w.unitNotes || '-'}</td><td style="text-align:center;">👷 ${w.contractorName}</td></tr>`; });
+                html += `</tbody></table></div>`;
+            }
+            html += `<div class="text-center mt-3"><button onclick="printDailyReportCustom()" class="btn btn-primary"><i class="fas fa-print"></i> طباعة</button></div></div>`;
+            renderDailyReport(html);
+        }
+        
+        window.printDailyReportCustom = function() {
+            const reportDiv = document.getElementById('dailyReportOutput');
+            if(!reportDiv || !reportDiv.innerHTML) { alert("لا يوجد تقرير للطباعة"); return; }
+            // استخراج التاريخ والمتعهد
+            let dateText="", contractorText="";
+            const dateMatch = reportDiv.innerHTML.match(/📅 تاريخ الصرف: <strong[^>]*>(.*?)<\/strong>/);
+            if(dateMatch) dateText = dateMatch[1];
+            const contractorMatch = reportDiv.innerHTML.match(/<p>👷 المتعهد: <strong>(.*?)<\/strong><\/p>/);
+            if(contractorMatch) contractorText = contractorMatch[1];
+            // استخراج بيانات الجدول وحساب إجمالي كل مادة
+            const originalTable = reportDiv.querySelector('#dailyReportTable');
+            const totalsMap = {};
+            let tableRows = '';
+            if(originalTable) {
+                originalTable.querySelectorAll('tbody tr').forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    if(cells.length >= 3) {
+                        const matName = cells[1]?.querySelector('strong')?.innerText || cells[1]?.innerText || '';
+                        const matUnit = cells[1]?.querySelector('span')?.innerText?.replace(/[()]/g,'').trim() || '';
+                        const qtyText = cells[2]?.innerText || '0';
+                        const qty = parseFloat(qtyText) || 0;
+                        const loc = cells[3]?.innerText || '';
+                        const notes = cells[4]?.innerText || '-';
+                        const contractor = cells[5]?.innerText || '';
+                        if(!totalsMap[matName]) totalsMap[matName] = { qty: 0, unit: matUnit };
+                        totalsMap[matName].qty += qty;
+                        tableRows += `<tr><td>${cells[0]?.innerText||''}</td><td style="text-align:right;"><strong>${matName}</strong>${matUnit?`<br><span style="font-size:11px;">(${matUnit})</span>`:''}</td><td style="text-align:center;">${cells[2]?.innerText||''}</td><td style="text-align:right;">${loc}</td><td style="text-align:right;">${notes}</td><td style="text-align:center;">${contractor}</td></tr>`;
+                    }
+                });
+            }
+            // بناء جدول الإجماليات
+            let summaryRows = Object.entries(totalsMap).map(([name, data], i) =>
+                `<tr><td>${i+1}</td><td style="text-align:right;"><strong>${name}</strong></td><td style="text-align:center;font-weight:700;color:#c0392b;">${data.qty} ${data.unit}</td></tr>`
+            ).join('');
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`<!DOCTYPE html><html dir="rtl"><head><title>التقرير اليومي</title><meta charset="UTF-8"><style>
+                body{padding:30px 20px;font-family:'Tahoma','Arial',sans-serif;background:white;}
+                .print-header{text-align:center;margin-bottom:20px;padding-bottom:15px;}
+                .print-header h1{font-size:24px;color:#f96332;margin:0;}
+                .print-header h3{margin:10px 0 5px;}
+                .summary-box{background:#fff8f0;border:2px solid #f96332;border-radius:8px;padding:15px;margin-bottom:25px;}
+                .summary-box h4{color:#f96332;margin:0 0 12px;font-size:15px;border-bottom:1px solid #f9c5b0;padding-bottom:8px;}
+                table{width:100%;border-collapse:collapse;font-size:13px;}
+                th,td{border:1px solid #ddd;padding:10px 8px;text-align:center;}
+                th{background:#f96332;color:white;}
+                tr:nth-child(even){background:#f9f9f9;}
+                .main-table{margin-top:20px;}
+            </style></head><body>
+            <div class="print-header">
+                <h1>مجمع الجارح السكني</h1>
+                <h3>التقرير اليومي</h3>
+                <p>📅 تاريخ الصرف: <strong>${dateText}</strong></p>
+                ${contractorText ? `<p>👷 المتعهد: <strong>${contractorText}</strong></p>` : ''}
+            </div>
+            <div class="summary-box">
+                <h4>📊 إجمالي المصروف لكل مادة</h4>
+                <table>
+                    <thead><tr><th>#</th><th>اسم المادة</th><th>إجمالي الكمية المصروفة</th></tr></thead>
+                    <tbody>${summaryRows || '<tr><td colspan="3">لا توجد بيانات</td></tr>'}</tbody>
+                </table>
+            </div>
+            <table class="main-table">
+                <thead><tr><th>#</th><th>المادة</th><th>الكمية</th><th>مكان الصرف</th><th>ملاحظات الوحدة</th><th>المتعهد</th></tr></thead>
+                <tbody>${tableRows || '<tr><td colspan="6" style="text-align:center;">لا توجد بيانات</td></tr>'}</tbody>
+            </table>
+            </body></html>`);
+            printWindow.document.close(); printWindow.print();
+        };
+        
+        function showUnitConsumptionReport() {
+            let unitId = document.getElementById('unitFilterSelect')?.value, materialFilter = document.getElementById('materialFilterSelect')?.value;
+            let filtered = unitConsumptions.filter(c => (!unitId || c.unitId == unitId) && (!materialFilter || c.materialName === materialFilter));
+            let selectedUnit = unitId ? housingUnits.find(u => u.id == unitId) : null;
+            let html = `<div class="print-area"><div class="text-center mb-4"><h3>🏠 تقرير صرف المواد للوحدات السكنية</h3><p>📅 تاريخ التقرير: ${getCurrentDate()}</p></div>`;
+            if(selectedUnit) html += `<div class="unit-info-box"><h5>🏠 ${selectedUnit.name}</h5>${selectedUnit.notes ? `<p>📝 ملاحظات الوحدة: ${selectedUnit.notes}</p>` : '<p>📝 لا توجد ملاحظات</p>'}</div>`;
+            if(filtered.length === 0) html += `<div class="alert alert-warning">⚠️ لا توجد صرفيات مطابقة للمعايير المحددة</div>`;
+            else { html += `<div class="table-responsive"><table class="data-table" id="unitConsumptionReportTable"><thead><tr><th>#</th><th>الوحدة</th><th>المادة</th><th>الكمية</th><th>المتعهد</th><th>التاريخ</th></tr></thead><tbody>`;
+                filtered.forEach((c,idx)=>{ let contractorName = c.contractorName || "غير محدد"; html += `<tr><td style="padding:12px;">${idx+1}</td><td style="text-align:right;">${c.unitName}</td><td style="text-align:right;"><strong>${c.materialName}</strong><br><span style="font-size:11px;">(${c.materialUnit})</span></td><td style="text-align:center;">${c.qty} ${c.materialUnit}</td><td style="text-align:center;">👷 ${contractorName}</td><td style="text-align:center;">${c.date}</td>`; });
+                html += `</tbody>}</div>`;
+            }
+            html += `<div class="text-center mt-3"><button onclick="printTable('unitConsumptionReportTable')" class="btn btn-primary"><i class="fas fa-print"></i> طباعة</button></div></div>`;
+            renderUnitReport(html);
+        }
+
+        document.getElementById('reportMaterialsBtn')?.addEventListener('click', renderEachMaterialReport);
+        document.getElementById('showPurchaseReportBtn')?.addEventListener('click', showPurchaseReport);
+        document.getElementById('showWithdrawReportBtn')?.addEventListener('click', showWithdrawReport);
+        document.getElementById('showInventoryReportBtn')?.addEventListener('click', showInventoryReport);
+        document.getElementById('showDailyReportBtn')?.addEventListener('click', showDailyReport);
+        document.getElementById('showUnitConsumptionReportBtn')?.addEventListener('click', showUnitConsumptionReport);
+        document.getElementById('printPurchaseReportBtn')?.addEventListener('click', () => { window.printPurchaseReport(); });
+        document.getElementById('printWithdrawReportBtn')?.addEventListener('click', () => { window.printWithdrawReportCustom(); });
+        document.getElementById('printInventoryReportBtn')?.addEventListener('click', () => { window.printInventoryReportCustom(); });
+        document.getElementById('printDailyReportBtn')?.addEventListener('click', () => { window.printDailyReportCustom(); });
+        document.getElementById('printUnitReportBtn')?.addEventListener('click', () => { const reportContent = document.getElementById('unitReportOutput'); if(reportContent && reportContent.innerHTML) { const printWindow = window.open('', '_blank'); const currentDate = getCurrentDate(); printWindow.document.write(`<!DOCTYPE html><html dir="rtl"><head><title>تقرير صرف المواد للوحدات</title><meta charset="UTF-8"><style>body{padding:30px 20px;font-family:'Tahoma','Arial',sans-serif;}.print-header{text-align:center;margin-bottom:30px;border-bottom:2px solid #f96332;padding-bottom:15px;}.print-header h1{font-size:24px;color:#f96332;margin:0;}table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;}th,td{border:1px solid #ddd;padding:10px 8px;text-align:center;}th{background:#f96332;color:white;}.print-hide-btn,.action-icons{display:none !important;}</style></head><body><div class="print-header"><h1>مجمع الجارح السكني</h1><p>تقرير صرف المواد للوحدات - تاريخ الطباعة: ${currentDate}</p></div>${reportContent.innerHTML}</body></html>`); printWindow.document.close(); printWindow.print(); } else { alert("لا يوجد تقرير للطباعة، يرجى عرض التقرير أولاً"); } });
+        document.getElementById('printReportBtn')?.addEventListener('click', () => window.print());
+
+        // تبويبات
+        document.querySelectorAll('.material-tab').forEach(tab => { tab.addEventListener('click', () => { const targetTab = tab.getAttribute('data-tab'); document.querySelectorAll('.material-tab').forEach(t => t.classList.remove('active')); tab.classList.add('active'); document.querySelectorAll('.material-tab-content').forEach(content => content.classList.remove('active')); document.getElementById(targetTab).classList.add('active'); }); });
+        document.querySelectorAll('.units-tab').forEach(tab => { tab.addEventListener('click', () => { const targetTab = tab.getAttribute('data-unit-tab'); document.querySelectorAll('.units-tab').forEach(t => t.classList.remove('active')); tab.classList.add('active'); document.querySelectorAll('.units-tab-content').forEach(content => content.classList.remove('active')); document.getElementById(targetTab).classList.add('active'); if(targetTab === 'report-unit-panel') { refreshSelects(); showUnitConsumptionReport(); } }); });
+        document.querySelectorAll('.suppliers-tab').forEach(tab => { tab.addEventListener('click', () => { const targetTab = tab.getAttribute('data-supplier-tab'); document.querySelectorAll('.suppliers-tab').forEach(t => t.classList.remove('active')); tab.classList.add('active'); document.querySelectorAll('.suppliers-tab-content').forEach(content => content.classList.remove('active')); document.getElementById(targetTab).classList.add('active'); if(targetTab === 'purchase-report-panel') { refreshSelects(); showPurchaseReport(); } }); });
+        document.querySelectorAll('.contractors-tab').forEach(tab => { tab.addEventListener('click', () => { const targetTab = tab.getAttribute('data-contractor-tab'); document.querySelectorAll('.contractors-tab').forEach(t => t.classList.remove('active')); tab.classList.add('active'); document.querySelectorAll('.contractors-tab-content').forEach(content => content.classList.remove('active')); document.getElementById(targetTab).classList.add('active'); if(targetTab === 'report-contractor-panel') { refreshSelects(); showWithdrawReport(); } }); });
+        document.querySelectorAll('.warehouses-tab').forEach(tab => { tab.addEventListener('click', () => { const targetTab = tab.getAttribute('data-warehouse-tab'); document.querySelectorAll('.warehouses-tab').forEach(t => t.classList.remove('active')); tab.classList.add('active'); document.querySelectorAll('.warehouses-tab-content').forEach(content => content.classList.remove('active')); document.getElementById(targetTab).classList.add('active'); if(targetTab === 'inventory-panel') { refreshSelects(); showInventoryReport(); } if(targetTab === 'daily-panel') { refreshSelects(); showDailyReport(); } if(targetTab === 'reports-panel') { renderEachMaterialReport(); } }); });
+        document.getElementById('sidebarToggle')?.addEventListener('click', () => { document.getElementById('sidebar').classList.toggle('open'); });
+        document.querySelectorAll('[data-section]').forEach(link => { link.addEventListener('click', (e) => { e.preventDefault(); const section = link.getAttribute('data-section'); document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active')); document.getElementById(section).classList.add('active'); document.querySelectorAll('.sidebar .nav-link').forEach(nav => nav.classList.remove('active')); link.classList.add('active'); if(window.innerWidth < 768) document.getElementById('sidebar').classList.remove('open'); if(section === 'dashboard') { updateTopMaterialsChart(); } }); });
+        document.getElementById('themeSelect')?.addEventListener('change', (e) => { const theme = e.target.value; if(theme === 'dark') { document.body.style.background = '#1a1a2e'; document.querySelector('.sidebar').style.background = 'linear-gradient(180deg, #1a1a2e 0%, #0f0f1a 100%)'; document.querySelectorAll('.card, .stat-card, .theme-selector').forEach(c => c.style.background = '#16213e'); document.querySelectorAll('.stat-card .number').forEach(c => c.style.color = '#f96332'); document.querySelectorAll('.card .card-body').forEach(c => c.style.background = '#16213e'); document.querySelectorAll('.card .card-body, .card .card-body p, .card .card-body label, .card .card-body div').forEach(c => c.style.color = '#eee'); } else { document.body.style.background = '#f0f2f5'; document.querySelector('.sidebar').style.background = 'linear-gradient(180deg, #1a1a2e 0%, #16213e 100%)'; document.querySelectorAll('.card, .stat-card, .theme-selector').forEach(c => c.style.background = 'white'); document.querySelectorAll('.card .card-body, .card .card-body p, .card .card-body label, .card .card-body div').forEach(c => c.style.color = ''); } });
+        
+        const today = new Date().toISOString().split('T')[0];
+        if(document.getElementById('dailyDate')) document.getElementById('dailyDate').value = today;
+        if(document.getElementById('purchaseDate')) document.getElementById('purchaseDate').value = today;
+        if(document.getElementById('withdrawDate')) document.getElementById('withdrawDate').value = today;
+        if(document.getElementById('inventoryDate')) document.getElementById('inventoryDate').value = today;
+        
+        loadData();
+    </script>
+
+    <!-- ===== سكريبت تسجيل الدخول والملف الشخصي ===== -->
+    <script>
+        // بيانات المستخدم الافتراضية
+        const ADMIN_USER = { username: 'جعفر', password: '1', isAdmin: true };
+        const DEFAULT_AVATAR = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><circle cx="40" cy="40" r="40" fill="%23f96332"/><circle cx="40" cy="30" r="14" fill="white"/><ellipse cx="40" cy="70" rx="22" ry="18" fill="white"/></svg>';
+        const ALL_PERMS = ['dashboard','materials','units','suppliers','contractors','warehouses'];
+        const PERM_LABELS = { dashboard:'لوحة التحكم', materials:'المواد', units:'الوحدات السكنية', suppliers:'الموردين', contractors:'المتعهدون', warehouses:'المخازن والتقارير' };
+        let currentUser = null;
+
+        /* ===== إدارة المستخدمين (localStorage) ===== */
+        function getUsers() { return JSON.parse(localStorage.getItem('sysUsers') || '[]'); }
+        function saveUsers(users) { localStorage.setItem('sysUsers', JSON.stringify(users)); }
+
+        /* ===== تحميل بيانات الملف الشخصي ===== */
+        function loadProfileData() {
+            const name = localStorage.getItem('profileName') || 'جعفر';
+            const avatar = localStorage.getItem('profileAvatar') || DEFAULT_AVATAR;
+            ['navUserAvatar','dropdownUserAvatar','profileBigAvatar'].forEach(id => { const el=document.getElementById(id); if(el) el.src=avatar; });
+            ['navUserName','dropdownUserName','profileDisplayName'].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=name; });
+            const inp = document.getElementById('profileNameInput'); if(inp) inp.value=name;
+        }
+
+        /* ===== تطبيق الصلاحيات على القائمة الجانبية ===== */
+        function applyPermissions(user) {
+            const isAdmin = user && user.isAdmin;
+            const perms = isAdmin ? [...ALL_PERMS, 'usermgmt'] : (user ? user.permissions || [] : []);
+            document.querySelectorAll('.sidebar .nav-link[data-perm]').forEach(link => {
+                const p = link.getAttribute('data-perm');
+                if(p === 'usermgmt') {
+                    link.style.display = isAdmin ? '' : 'none';
+                } else {
+                    link.style.display = perms.includes(p) ? '' : 'none';
+                }
+            });
+            // انتقل لأول قسم مسموح به تلقائياً
+            const firstAllowed = perms[0] || 'dashboard';
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            const firstSection = document.getElementById(firstAllowed);
+            if(firstSection) firstSection.classList.add('active');
+            document.querySelectorAll('.sidebar .nav-link').forEach(l => l.classList.remove('active'));
+            const firstLink = document.querySelector(`.sidebar .nav-link[data-section="${firstAllowed}"]`);
+            if(firstLink) firstLink.classList.add('active');
+        }
+
+        /* ===== تسجيل الدخول ===== */
+        function doLogin() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const errorEl = document.getElementById('loginError');
+            // تحقق من المدير أولاً
+            let user = null;
+            if(username === ADMIN_USER.username && password === ADMIN_USER.password) {
+                user = ADMIN_USER;
+            } else {
+                // تحقق من المستخدمين المضافين
+                const found = getUsers().find(u => u.username === username && u.password === password);
+                if(found) user = found;
+            }
+            if(user) {
+                currentUser = user;
+                errorEl.style.display = 'none';
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                loadProfileData();
+                applyPermissions(user);
+                if(user.isAdmin) renderUsersTable();
+            } else {
+                errorEl.style.display = 'block';
+                document.getElementById('loginPassword').value = '';
+                document.getElementById('loginPassword').focus();
+                const box = document.querySelector('.login-box');
+                box.style.animation = 'none';
+                setTimeout(() => { box.style.animation = 'shake 0.4s ease'; }, 10);
+            }
+        }
+
+        /* ===== تسجيل الخروج ===== */
+        function doLogout() {
+            currentUser = null;
+            document.getElementById('mainApp').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('loginError').style.display = 'none';
+        }
+
+        /* ===== إظهار/إخفاء كلمة المرور (صفحة الدخول) ===== */
+        function toggleLoginPassword() {
+            const inp = document.getElementById('loginPassword');
+            const icon = document.getElementById('togglePassIcon');
+            if(inp.type === 'password') { inp.type='text'; icon.classList.replace('fa-eye','fa-eye-slash'); }
+            else { inp.type='password'; icon.classList.replace('fa-eye-slash','fa-eye'); }
+        }
+
+        /* ===== إظهار/إخفاء كلمة مرور مستخدم جديد ===== */
+        function toggleNewUserPass() {
+            const inp = document.getElementById('newUserPass');
+            const icon = document.getElementById('newUserPassIcon');
+            if(inp.type === 'password') { inp.type='text'; icon.classList.replace('fa-eye','fa-eye-slash'); }
+            else { inp.type='password'; icon.classList.replace('fa-eye-slash','fa-eye'); }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if(e.key === 'Enter' && document.getElementById('loginPage').style.display !== 'none') doLogin();
+        });
+
+        /* ===== حفظ الملف الشخصي ===== */
+        function saveProfile() {
+            const name = document.getElementById('profileNameInput').value.trim() || 'جعفر';
+            localStorage.setItem('profileName', name);
+            loadProfileData();
+            const modal = bootstrap.Modal.getInstance(document.getElementById('profileModal'));
+            if(modal) modal.hide();
+            showToast('تم حفظ التغييرات بنجاح ✅');
+        }
+
+        /* ===== صور الملف الشخصي ===== */
+        document.addEventListener('DOMContentLoaded', function() {
+            const photoInput = document.getElementById('profilePhotoInput');
+            if(photoInput) {
+                photoInput.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if(!file || !file.type.startsWith('image/')) { alert('يرجى اختيار ملف صورة صالح'); return; }
+                    if(file.size > 5*1024*1024) { alert('حجم الصورة يجب أن يكون أقل من 5 ميجابايت'); return; }
+                    const reader = new FileReader();
+                    reader.onload = ev => { localStorage.setItem('profileAvatar', ev.target.result); loadProfileData(); showToast('تم تحديث الصورة الشخصية ✅'); };
+                    reader.readAsDataURL(file);
+                });
+            }
+            loadProfileData();
+            // ربط نقر بطاقات الصلاحيات
+            document.querySelectorAll('.perm-card').forEach(card => {
+                card.addEventListener('click', () => card.classList.toggle('selected'));
+            });
+        });
+
+        /* ===== إدارة المستخدمين ===== */
+        function openAddUserModal() {
+            document.getElementById('userModalTitle').innerHTML = '<i class="fas fa-user-plus ms-2"></i> إضافة مستخدم جديد';
+            document.getElementById('editUserId').value = '';
+            document.getElementById('newUserName').value = '';
+            document.getElementById('newUserPass').value = '';
+            document.querySelectorAll('.perm-card').forEach(c => c.classList.remove('selected'));
+            new bootstrap.Modal(document.getElementById('userModal')).show();
+        }
+
+        function openEditUserModal(idx) {
+            const users = getUsers();
+            const user = users[idx];
+            if(!user) return;
+            document.getElementById('userModalTitle').innerHTML = '<i class="fas fa-user-edit ms-2"></i> تعديل المستخدم';
+            document.getElementById('editUserId').value = idx;
+            document.getElementById('newUserName').value = user.username;
+            document.getElementById('newUserPass').value = user.password;
+            document.querySelectorAll('.perm-card').forEach(c => {
+                c.classList.toggle('selected', (user.permissions||[]).includes(c.getAttribute('data-perm')));
+            });
+            new bootstrap.Modal(document.getElementById('userModal')).show();
+        }
+
+        function saveUser() {
+            const name = document.getElementById('newUserName').value.trim();
+            const pass = document.getElementById('newUserPass').value.trim();
+            if(!name) { alert('يرجى إدخال اسم المستخدم'); return; }
+            if(!pass) { alert('يرجى إدخال كلمة المرور'); return; }
+            if(name === ADMIN_USER.username) { alert('لا يمكن استخدام اسم المدير'); return; }
+            const perms = [...document.querySelectorAll('.perm-card.selected')].map(c => c.getAttribute('data-perm'));
+            if(perms.length === 0) { alert('يرجى تحديد صلاحية واحدة على الأقل'); return; }
+            const users = getUsers();
+            const editIdx = document.getElementById('editUserId').value;
+            if(editIdx !== '') {
+                users[parseInt(editIdx)] = { username: name, password: pass, permissions: perms };
+            } else {
+                if(users.some(u => u.username === name)) { alert('اسم المستخدم موجود بالفعل'); return; }
+                users.push({ username: name, password: pass, permissions: perms });
+            }
+            saveUsers(users);
+            bootstrap.Modal.getInstance(document.getElementById('userModal')).hide();
+            renderUsersTable();
+            showToast(editIdx !== '' ? 'تم تحديث المستخدم بنجاح ✅' : 'تم إضافة المستخدم بنجاح ✅');
+        }
+
+        function deleteUser(idx) {
+            if(!confirm('هل أنت متأكد من حذف هذا المستخدم؟')) return;
+            const users = getUsers();
+            users.splice(idx, 1);
+            saveUsers(users);
+            renderUsersTable();
+            showToast('تم حذف المستخدم ✅');
+        }
+
+        function renderUsersTable() {
+            const users = getUsers();
+            const tbody = document.getElementById('usersTableBody');
+            if(!tbody) return;
+            if(users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">لا يوجد مستخدمون مضافون بعد</td></tr>';
+                return;
+            }
+            tbody.innerHTML = users.map((u, i) => `
+                <tr>
+                    <td class="serial-number">${i+1}</td>
+                    <td><i class="fas fa-user-circle ms-2" style="color:#f96332;"></i><strong>${u.username}</strong></td>
+                    <td>${(u.permissions||[]).map(p => `<span class="perm-badge">${PERM_LABELS[p]||p}</span>`).join('')}</td>
+                    <td>
+                        <div class="action-icons">
+                            <i class="fas fa-edit" title="تعديل" onclick="openEditUserModal(${i})"></i>
+                            <i class="fas fa-trash-alt" title="حذف" onclick="deleteUser(${i})"></i>
+                        </div>
+                    </td>
+                </tr>`).join('');
+        }
+
+        function selectAllPerms() { document.querySelectorAll('.perm-card').forEach(c => c.classList.add('selected')); }
+        function clearAllPerms() { document.querySelectorAll('.perm-card').forEach(c => c.classList.remove('selected')); }
+
+        /* ===== إشعار بسيط ===== */
+        function showToast(msg) {
+            let toast = document.getElementById('appToast');
+            if(!toast) {
+                toast = document.createElement('div');
+                toast.id = 'appToast';
+                toast.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:linear-gradient(135deg,#f96332,#ff7b3a);color:white;padding:14px 28px;border-radius:40px;font-weight:600;font-size:15px;z-index:99999;box-shadow:0 8px 25px rgba(249,99,50,0.4);transition:all 0.4s ease;opacity:0;';
+                document.body.appendChild(toast);
+            }
+            toast.textContent = msg;
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateX(-50%) translateY(0)';
+            setTimeout(() => { toast.style.opacity='0'; toast.style.transform='translateX(-50%) translateY(100px)'; }, 2800);
+        }
+
+        // أنيميشن الاهتزاز عند خطأ الدخول
+        const shakeStyle = document.createElement('style');
+        shakeStyle.textContent = '@keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-10px)} 40%,80%{transform:translateX(10px)} }';
+        document.head.appendChild(shakeStyle);
+
+        /* ============================================================
+           تقدم الأعمال – منطق كامل (معدل)
+        ============================================================ */
+        function getWpZones() { return JSON.parse(localStorage.getItem('wpZones') || '[]'); }
+        function saveWpZones(d) { localStorage.setItem('wpZones', JSON.stringify(d)); }
+        function getWpUnits() { return JSON.parse(localStorage.getItem('wpUnits') || '[]'); }
+        function saveWpUnits(d) { localStorage.setItem('wpUnits', JSON.stringify(d)); }
+        function getWpLog() { return JSON.parse(localStorage.getItem('wpLog') || '[]'); }
+        function saveWpLog(d) { localStorage.setItem('wpLog', JSON.stringify(d)); }
+
+        function addWpLogEntry(type, kind, name, extra) {
+            const log = getWpLog();
+            log.unshift({ type, kind, name, extra: extra || '', time: new Date().toLocaleString('ar-IQ') });
+            saveWpLog(log);
+        }
+
+        function stageColor(s) {
+            if(!s) return '#aaa';
+            if(s.includes('أساس') || s.includes('أساسات')) return '#ffb236';
+            if(s.includes('هيكل')) return '#2ca8ff';
+            if(s.includes('تشطيب') || s.includes('تشطيبات')) return '#f96332';
+            if(s.includes('إنجاز') || s.includes('كامل')) return '#18ce0f';
+            return '#aaa';
+        }
+
+        function renderWpStats() {
+            const zones = getWpZones();
+            const units = getWpUnits();
+            const done = units.filter(u => parseInt(u.progress || 0) >= 100).length;
+            const avg = units.length ? Math.round(units.reduce((s,u)=>s+parseInt(u.progress||0),0)/units.length) : 0;
+            document.getElementById('wpTotalZones').textContent = zones.length;
+            document.getElementById('wpTotalUnits').textContent = units.length;
+            document.getElementById('wpDoneUnits').textContent = done;
+            document.getElementById('wpAvgProgress').textContent = avg + '%';
+        }
+
+        function renderWpZones() {
+            const zones = getWpZones();
+            const units = getWpUnits();
+            const search = (document.getElementById('wpSearchInput')?.value || '').trim().toLowerCase();
+            const grid = document.getElementById('wpZonesGrid');
+            let filtered = zones;
+            if(search) filtered = zones.filter(z => z.name.toLowerCase().includes(search));
+            if(!filtered.length) {
+                grid.innerHTML = `<div class="col-12 text-center text-muted py-5"><i class="fas fa-map-marked-alt fa-3x mb-3" style="opacity:0.3;"></i><p>${search ? 'لا توجد نتائج مطابقة' : 'لا توجد زونات، يرجى إضافة زون جديد'}</p></div>`;
+                return;
+            }
+            grid.innerHTML = filtered.map(z => {
+                const count = units.filter(u => u.zoneId === z.id).length;
+                return `<div class="col-6 col-md-4 col-lg-3">
+                    <div class="card text-center" style="cursor:pointer;border-radius:16px;transition:all 0.2s;" onmouseenter="this.style.transform='translateY(-4px)'" onmouseleave="this.style.transform=''">
+                        <div class="card-body py-4" onclick="openWpZone('${z.id}','${z.name.replace(/'/g,"\'")}')">
+                            <div style="width:60px;height:60px;background:linear-gradient(135deg,#f96332,#ff7b3a);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;">
+                                <i class="fas fa-building fa-2x text-white"></i>
+                            </div>
+                            <h6 class="fw-bold mb-1">${z.name}</h6>
+                            <small class="text-muted">${count} وحدة سكنية</small>
+                        </div>
+                        <div class="card-footer bg-transparent d-flex justify-content-center gap-2 py-2 border-top">
+                            <button class="btn btn-sm btn-outline-warning px-2" onclick="event.stopPropagation();editWpZone('${z.id}')" title="تعديل"><i class="fas fa-pen"></i></button>
+                            <button class="btn btn-sm btn-outline-danger px-2" onclick="event.stopPropagation();confirmDeleteWpZone('${z.id}')" title="حذف"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function openWpZone(zoneId, zoneName) {
+            const search = (document.getElementById('wpSearchInput')?.value || '').trim().toLowerCase();
+            const filterStage = document.getElementById('wpFilterStage')?.value || '';
+            const filterProgress = document.getElementById('wpFilterProgress')?.value || '';
+            let units = getWpUnits().filter(u => u.zoneId === zoneId);
+            if(filterStage) units = units.filter(u => (u.stage || '').includes(filterStage));
+            if(filterProgress) {
+                const [lo,hi] = filterProgress.split('-').map(Number);
+                units = units.filter(u => parseInt(u.progress||0) >= lo && parseInt(u.progress||0) <= hi);
+            }
+            if(search) units = units.filter(u => (u.name || '').toLowerCase().includes(search) || (u.number || '').toLowerCase().includes(search));
+            document.getElementById('wpSelectedZoneName').textContent = '📍 ' + zoneName;
+            document.getElementById('wpZonesGrid').style.display = 'none';
+            document.getElementById('wpUnitsSection').style.display = 'block';
+            const list = document.getElementById('wpUnitsList');
+            if(!units.length) {
+                list.innerHTML = `<div class="col-12 text-center text-muted py-5"><i class="fas fa-home fa-3x mb-3" style="opacity:0.3;"></i><p>لا توجد وحدات سكنية في هذا الزون تطابق معايير البحث</p></div>`;
+                return;
+            }
+            list.innerHTML = units.map(u => {
+                const p = parseInt(u.progress || 0);
+                const imgSrc = u.image || '';
+                return `<div class="col-md-6 col-lg-4">
+                    <div class="card h-100" style="border-radius:16px;">
+                        <div style="height:160px;overflow:hidden;border-radius:16px 16px 0 0;background:#f0f2f5;">
+                            ${imgSrc ? `<img src="${imgSrc}" style="width:100%;height:100%;object-fit:cover;" onerror="this.src='';this.parentElement.innerHTML='<div style='display:flex;align-items:center;justify-content:center;height:100%;'><i class='fas fa-image fa-3x text-muted'></i></div>'">` : `<div style="display:flex;align-items:center;justify-content:center;height:100%;"><i class="fas fa-image fa-3x text-muted"></i></div>`}
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h6 class="fw-bold mb-0">رقم: ${u.number || '-'}</h6>
+                                    <small class="text-muted">${u.name || ''}</small>
+                                </div>
+                                <span class="badge" style="background:${stageColor(u.stage)};border-radius:20px;font-size:11px;">${u.stage || 'غير محدد'}</span>
+                            </div>
+                            <div class="mb-1 d-flex justify-content-between"><small>نسبة الإنجاز</small><small class="fw-bold">${p}%</small></div>
+                            <div style="height:10px;background:#eee;border-radius:10px;overflow:hidden;">
+                                <div style="height:100%;width:${p}%;background:${stageColor(u.stage)};border-radius:10px;transition:width 0.6s;"></div>
+                            </div>
+                            ${u.notes ? `<p class="text-muted small mt-2 mb-0">${u.notes}</p>` : ''}
+                        </div>
+                        <div class="card-footer bg-transparent d-flex justify-content-end gap-2 py-2 border-top">
+                            <button class="btn btn-sm btn-outline-warning px-2" onclick="editWpUnit('${u.id}')" title="تعديل"><i class="fas fa-pen"></i></button>
+                            <button class="btn btn-sm btn-outline-danger px-2" onclick="confirmDeleteWpUnit('${u.id}')" title="حذف"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function closeWpUnits() {
+            document.getElementById('wpUnitsSection').style.display = 'none';
+            document.getElementById('wpZonesGrid').style.display = '';
+        }
+
+        function addWpZone() {
+            const name = document.getElementById('wpNewZoneName').value.trim();
+            if(!name) { alert('يرجى إدخال اسم الزون'); return; }
+            const zones = getWpZones();
+            const newZone = { id: 'z_' + Date.now(), name };
+            zones.push(newZone);
+            saveWpZones(zones);
+            addWpLogEntry('إضافة', 'زون', name);
+            document.getElementById('wpNewZoneName').value = '';
+            refreshWpZoneSelects();
+            showToast('✅ تم إضافة الزون: ' + name);
+        }
+
+        // ===== دوال رفع الصورة =====
+        function handleWpUnitImageUpload(input) {
+            const file = input.files[0];
+            if(!file) return;
+            if(!file.type.startsWith('image/')) { alert('يرجى اختيار ملف صورة فقط'); return; }
+            if(file.size > 5*1024*1024) { alert('حجم الصورة يجب أن يكون أقل من 5 ميجابايت'); return; }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('wpUnitImageBase64').value = e.target.result;
+                const preview = document.getElementById('wpUnitImagePreview');
+                const previewWrap = document.getElementById('wpUnitImagePreviewWrap');
+                const removeBtn = document.getElementById('wpUnitImageRemoveBtn');
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                previewWrap.style.display = 'none';
+                removeBtn.style.display = 'inline-block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeWpUnitImage(e) {
+            if(e) e.preventDefault();
+            document.getElementById('wpUnitImageFile').value = '';
+            document.getElementById('wpUnitImageBase64').value = '';
+            document.getElementById('wpUnitImagePreview').src = '';
+            document.getElementById('wpUnitImagePreview').style.display = 'none';
+            document.getElementById('wpUnitImagePreviewWrap').style.display = 'block';
+            document.getElementById('wpUnitImageRemoveBtn').style.display = 'none';
+        }
+
+        function handleWpEditUnitImageUpload(input) {
+            const file = input.files[0];
+            if(!file) return;
+            if(!file.type.startsWith('image/')) { alert('يرجى اختيار ملف صورة فقط'); return; }
+            if(file.size > 5*1024*1024) { alert('حجم الصورة يجب أن يكون أقل من 5 ميجابايت'); return; }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('wpEditUnitImageBase64').value = e.target.result;
+                const preview = document.getElementById('wpEditUnitImagePreview');
+                const previewWrap = document.getElementById('wpEditUnitImagePreviewWrap');
+                const removeBtn = document.getElementById('wpEditUnitImageRemoveBtn');
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                previewWrap.style.display = 'none';
+                removeBtn.style.display = 'inline-block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeWpEditUnitImage(e) {
+            if(e) e.preventDefault();
+            document.getElementById('wpEditUnitImageFile').value = '';
+            document.getElementById('wpEditUnitImageBase64').value = '';
+            document.getElementById('wpEditUnitImagePreview').src = '';
+            document.getElementById('wpEditUnitImagePreview').style.display = 'none';
+            document.getElementById('wpEditUnitImagePreviewWrap').style.display = 'block';
+            document.getElementById('wpEditUnitImageRemoveBtn').style.display = 'none';
+        }
+
+        function addWpUnit() {
+            const number = document.getElementById('wpUnitNumber').value.trim();
+            const zoneId = document.getElementById('wpUnitZone').value;
+            const stage = document.getElementById('wpUnitStage').value.trim();
+            const image = document.getElementById('wpUnitImageBase64').value.trim();
+            const notes = document.getElementById('wpUnitNotes').value.trim();
+            if(!number) { alert('يرجى إدخال رقم الوحدة'); return; }
+            if(!zoneId) { alert('يرجى اختيار الزون'); return; }
+            if(!stage) { alert('يرجى كتابة مرحلة التقدم'); return; }
+            if(!image) { alert('يرجى تحميل صورة الوحدة'); return; }
+            const units = getWpUnits();
+            const newUnit = { id: 'u_' + Date.now(), number, zoneId, stage, progress: 0, image, notes };
+            units.push(newUnit);
+            saveWpUnits(units);
+            addWpLogEntry('إضافة', 'وحدة سكنية', number, `الزون: ${getWpZones().find(z=>z.id===zoneId)?.name||''}, مرحلة: ${stage}`);
+            document.getElementById('wpUnitNumber').value = '';
+            document.getElementById('wpUnitStage').value = '';
+            document.getElementById('wpUnitNotes').value = '';
+            document.getElementById('wpUnitZone').value = '';
+            removeWpUnitImage();
+            showToast('✅ تم إضافة الوحدة: ' + number);
+        }
+
+        function refreshWpZoneSelects() {
+            const zones = getWpZones();
+            const opts = '<option value="">-- اختر الزون --</option>' + zones.map(z=>`<option value="${z.id}">${z.name}</option>`).join('');
+            const edOpts = zones.map(z=>`<option value="${z.id}">${z.name}</option>`).join('');
+            if(document.getElementById('wpUnitZone')) document.getElementById('wpUnitZone').innerHTML = opts;
+            if(document.getElementById('wpEditUnitZone')) document.getElementById('wpEditUnitZone').innerHTML = edOpts;
+        }
+
+        function refreshWpView() { renderWpStats(); renderWpZones(); refreshWpZoneSelects(); }
+
+        // التعديل - زون
+        function editWpZone(id) {
+            const z = getWpZones().find(z=>z.id===id);
+            if(!z) return;
+            document.getElementById('wpEditZoneNameInput').value = z.name;
+            document.getElementById('wpEditZoneId').value = id;
+            new bootstrap.Modal(document.getElementById('wpEditZoneModal')).show();
+        }
+        window.saveEditWpZone = function() {
+            const id = document.getElementById('wpEditZoneId').value;
+            const name = document.getElementById('wpEditZoneNameInput').value.trim();
+            if(!name) { alert('يرجى إدخال اسم الزون'); return; }
+            const zones = getWpZones();
+            const idx = zones.findIndex(z=>z.id===id);
+            const oldName = zones[idx].name;
+            zones[idx].name = name;
+            saveWpZones(zones);
+            addWpLogEntry('تعديل', 'زون', name, `الاسم القديم: ${oldName}`);
+            bootstrap.Modal.getInstance(document.getElementById('wpEditZoneModal')).hide();
+            refreshWpView();
+            showToast('✅ تم تعديل الزون');
+        };
+
+        // الحذف - زون
+        function confirmDeleteWpZone(id) {
+            const z = getWpZones().find(z=>z.id===id);
+            if(!z) return;
+            const count = getWpUnits().filter(u=>u.zoneId===id).length;
+            document.getElementById('wpDeleteMsg').innerHTML = `هل أنت متأكد من حذف الزون <strong>${z.name}</strong>?${count>0?`<br><span class="text-danger">⚠️ يحتوي على ${count} وحدات سكنية سيتم حذفها جميعاً</span>`:''}`;
+            document.getElementById('wpDeleteConfirmBtn').onclick = function() {
+                const zones = getWpZones().filter(z=>z.id!==id);
+                const units = getWpUnits().filter(u=>u.zoneId!==id);
+                saveWpZones(zones); saveWpUnits(units);
+                addWpLogEntry('حذف', 'زون', z.name, count>0?`تم حذف ${count} وحدات تابعة`:'');
+                bootstrap.Modal.getInstance(document.getElementById('wpDeleteModal')).hide();
+                closeWpUnits();
+                refreshWpView();
+                showToast('🗑️ تم حذف الزون');
+            };
+            new bootstrap.Modal(document.getElementById('wpDeleteModal')).show();
+        }
+
+        // التعديل - وحدة
+        function editWpUnit(id) {
+            const u = getWpUnits().find(u=>u.id===id);
+            if(!u) return;
+            refreshWpZoneSelects();
+            document.getElementById('wpEditUnitNumber').value = u.number || '';
+            document.getElementById('wpEditUnitZone').value = u.zoneId;
+            document.getElementById('wpEditUnitStage').value = u.stage || '';
+            document.getElementById('wpEditUnitNotes').value = u.notes || '';
+            document.getElementById('wpEditUnitId').value = id;
+            // Set image preview if exists
+            if(u.image) {
+                document.getElementById('wpEditUnitImageBase64').value = u.image;
+                document.getElementById('wpEditUnitImagePreview').src = u.image;
+                document.getElementById('wpEditUnitImagePreview').style.display = 'block';
+                document.getElementById('wpEditUnitImagePreviewWrap').style.display = 'none';
+                document.getElementById('wpEditUnitImageRemoveBtn').style.display = 'inline-block';
+            } else {
+                removeWpEditUnitImage();
+            }
+            new bootstrap.Modal(document.getElementById('wpEditUnitModal')).show();
+        }
+        window.saveEditWpUnit = function() {
+            const id = document.getElementById('wpEditUnitId').value;
+            const number = document.getElementById('wpEditUnitNumber').value.trim();
+            const zoneId = document.getElementById('wpEditUnitZone').value;
+            const stage = document.getElementById('wpEditUnitStage').value.trim();
+            const image = document.getElementById('wpEditUnitImageBase64').value.trim();
+            const notes = document.getElementById('wpEditUnitNotes').value.trim();
+            if(!number||!zoneId||!stage) { alert('يرجى التحقق من جميع الحقول'); return; }
+            const units = getWpUnits();
+            const idx = units.findIndex(u=>u.id===id);
+            const old = units[idx];
+            units[idx] = { ...old, number, zoneId, stage, image, notes };
+            saveWpUnits(units);
+            addWpLogEntry('تعديل', 'وحدة سكنية', number, `مرحلة: ${stage}`);
+            bootstrap.Modal.getInstance(document.getElementById('wpEditUnitModal')).hide();
+            showToast('✅ تم تعديل الوحدة');
+            const zoneName = getWpZones().find(z=>z.id===zoneId)?.name || '';
+            if(document.getElementById('wpUnitsSection').style.display !== 'none') openWpZone(zoneId, zoneName);
+            refreshWpStats();
+        };
+
+        // الحذف - وحدة
+        function confirmDeleteWpUnit(id) {
+            const u = getWpUnits().find(u=>u.id===id);
+            if(!u) return;
+            document.getElementById('wpDeleteMsg').innerHTML = `هل أنت متأكد من حذف الوحدة <strong>${u.number}</strong>?`;
+            document.getElementById('wpDeleteConfirmBtn').onclick = function() {
+                const units = getWpUnits().filter(u=>u.id!==id);
+                saveWpUnits(units);
+                addWpLogEntry('حذف', 'وحدة سكنية', u.number, `رقم: ${u.number}`);
+                bootstrap.Modal.getInstance(document.getElementById('wpDeleteModal')).hide();
+                const zoneId = u.zoneId;
+                const zoneName = getWpZones().find(z=>z.id===zoneId)?.name || '';
+                if(document.getElementById('wpUnitsSection').style.display !== 'none') openWpZone(zoneId, zoneName);
+                refreshWpStats();
+                renderWpZones();
+                showToast('🗑️ تم حذف الوحدة');
+            };
+            new bootstrap.Modal(document.getElementById('wpDeleteModal')).show();
+        }
+
+        // سجل التغييرات
+        function showWpChangeLog() {
+            const log = getWpLog();
+            const container = document.getElementById('wpChangeLogList');
+            if(!log.length) { container.innerHTML = '<p class="text-muted text-center py-4">لا توجد تغييرات مسجلة</p>'; }
+            else {
+                const typeIcon = {إضافة:'<i class="fas fa-plus-circle text-success ms-2"></i>', تعديل:'<i class="fas fa-pen text-warning ms-2"></i>', حذف:'<i class="fas fa-trash text-danger ms-2"></i>'};
+                container.innerHTML = log.map(e=>`<div class="d-flex align-items-start border-bottom py-2">
+                    <div class="me-3">${typeIcon[e.type]||''}</div>
+                    <div class="flex-1">
+                        <div class="fw-bold">${e.type} ${e.kind}: <span style="color:#f96332;">${e.name}</span></div>
+                        ${e.extra?`<div class="text-muted small">${e.extra}</div>`:''}
+                        <div class="text-muted small">${e.time}</div>
+                    </div>
+                </div>`).join('');
+            }
+            new bootstrap.Modal(document.getElementById('wpChangeLogModal')).show();
+        }
+        window.showWpChangeLog = showWpChangeLog;
+
+        // البحث والتصفية - تحديث فوري
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('wpSearchInput')?.addEventListener('input', () => { closeWpUnits(); renderWpZones(); });
+            document.getElementById('wpFilterStage')?.addEventListener('change', () => { closeWpUnits(); renderWpZones(); });
+            document.getElementById('wpFilterProgress')?.addEventListener('change', () => { closeWpUnits(); renderWpZones(); });
+        });
+
+        // تبويبات تقدم الأعمال
+        document.querySelectorAll('[data-wp-tab]').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const target = tab.getAttribute('data-wp-tab');
+                document.querySelectorAll('[data-wp-tab]').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                document.querySelectorAll('#workprogress .material-tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById(target)?.classList.add('active');
+                if(target === 'wp-view-panel') { refreshWpView(); }
+                else { refreshWpZoneSelects(); }
+            });
+        });
+
+        // تهيئة أولية عند فتح قسم تقدم الأعمال
+        document.querySelector('[data-section="workprogress"]')?.addEventListener('click', () => {
+            setTimeout(refreshWpView, 100);
+        });
+
+        // تفعيل دوال عامة
+        window.addWpZone = addWpZone;
+        window.addWpUnit = addWpUnit;
+        window.openWpZone = openWpZone;
+        window.closeWpUnits = closeWpUnits;
+        window.editWpZone = editWpZone;
+        window.confirmDeleteWpZone = confirmDeleteWpZone;
+        window.editWpUnit = editWpUnit;
+        window.confirmDeleteWpUnit = confirmDeleteWpUnit;
+        window.handleWpUnitImageUpload = handleWpUnitImageUpload;
+        window.removeWpUnitImage = removeWpUnitImage;
+        window.handleWpEditUnitImageUpload = handleWpEditUnitImageUpload;
+        window.removeWpEditUnitImage = removeWpEditUnitImage;
+        // تفعيل دوال عامة
+        window.addWpZone = addWpZone;
+        window.addWpUnit = addWpUnit;
+        window.openWpZone = openWpZone;
+        window.closeWpUnits = closeWpUnits;
+        window.editWpZone = editWpZone;
+        window.confirmDeleteWpZone = confirmDeleteWpZone;
+        window.editWpUnit = editWpUnit;
+        window.confirmDeleteWpUnit = confirmDeleteWpUnit;
+    </script>
+</body>
+</html>
